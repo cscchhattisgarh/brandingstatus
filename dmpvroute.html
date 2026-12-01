@@ -73,7 +73,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Select District:</label>
-                        <select id="qc-district-select" class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white">
+                        <select id="qc-district-select" onchange="onQcDistrictChange()" class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white">
                             <option value="ALL">🌐 All Districts</option>
                             <option value="Balod">Balod</option>
                             <option value="Baloda Bazar">Baloda Bazar</option>
@@ -424,7 +424,7 @@
                         <button onclick="exportSummaryToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2.5 rounded-lg shadow transition text-sm flex items-center gap-2">
                             📊 Export to Excel
                         </button>
-                        <button onclick="loadSummaryData()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2.5 rounded-lg shadow transition text-sm flex items-center gap-2">
+                        <button onclick="loadSummaryData(true)" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2.5 rounded-lg shadow transition text-sm flex items-center gap-2">
                             🔄 Refresh Summary Data
                         </button>
                     </div>
@@ -946,7 +946,10 @@
         let summarySortCol = null;
         let summarySortAsc = true;
 
-        async function loadSummaryData() {
+        async function loadSummaryData(showLoader = false) {
+            if (showLoader) {
+                showGlobalLoader('Refreshing summary data, please wait...');
+            }
             try {
                 let response = await fetch(`${API_URL}?action=getDistrictSummary`);
                 let result = await response.json();
@@ -964,9 +967,18 @@
                     }
 
                     renderSummaryTable(summaryDataList);
+                } else if (showLoader) {
+                    alert('Failed to refresh summary data.');
                 }
             } catch (err) {
                 console.error("Summary background load error:", err);
+                if (showLoader) {
+                    alert('Connection error! Please try again.');
+                }
+            } finally {
+                if (showLoader) {
+                    hideGlobalLoader();
+                }
             }
         }
 
@@ -1204,28 +1216,33 @@
             }
         }
 
+        let qcDataLoaded = false;
+
+        function onQcDistrictChange() {
+            if (qcDataLoaded) {
+                filterQCData();
+            }
+        }
+
         async function loadPendingQC() {
             document.getElementById('qc-search').value = '';
             document.getElementById('qc-status-filter').value = 'ALL';
-            let district = document.getElementById('qc-district-select').value;
             showGlobalLoader('Fetching data, please wait...');
 
             try {
-                let response = await fetch(`${API_URL}?action=getPendingQC&district=${encodeURIComponent(district)}`);
+                let response = await fetch(`${API_URL}?action=getPendingQC&district=ALL`);
                 let result = await response.json();
                 hideGlobalLoader();
 
                 if (result.success) {
-                    allQcCenters = result.pendingCenters;
+                    qcDataLoaded = true;
+                    allQcCenters = result.pendingCenters || [];
                     allQcCenters.sort((a, b) => {
                         let idA = String(a.cscId || '').trim();
                         let idB = String(b.cscId || '').trim();
                         if (idA !== idB) return idA.localeCompare(idB);
                         return (a.uploadTimestamp ? new Date(a.uploadTimestamp).getTime() : 0) - (b.uploadTimestamp ? new Date(b.uploadTimestamp).getTime() : 0);
                     });
-
-                    filteredQcCenters = [...allQcCenters];
-                    currentPage = 1;
 
                     let prioritySelect = document.getElementById('qc-priority-filter');
                     let priorityOpts = `<option value="ALL">All Priorities</option>`;
@@ -1236,7 +1253,7 @@
 
                     document.getElementById('qc-controls').classList.remove('hidden');
                     document.getElementById('qc-content-container').classList.remove('hidden');
-                    renderQCTable();
+                    filterQCData();
                 } else {
                     alert('Failed to load data.');
                 }
@@ -1268,15 +1285,17 @@
         }
 
         function filterQCData() {
+            let district = document.getElementById('qc-district-select').value;
             let query = document.getElementById('qc-search').value.toLowerCase();
             let statusFilter = document.getElementById('qc-status-filter').value;
             let priorityFilter = document.getElementById('qc-priority-filter').value;
 
             filteredQcCenters = allQcCenters.filter(c => {
-                let matchQuery = c.cscId.toLowerCase().includes(query) || c.mobileNo.toLowerCase().includes(query) || c.vleName.toLowerCase().includes(query);
-                let matchStatus = (statusFilter === 'ALL') || (c.qcStatus.toLowerCase() === statusFilter.toLowerCase());
+                let matchDistrict = (district === 'ALL') || (normalizeDistrictName(c.district) === normalizeDistrictName(district));
+                let matchQuery = String(c.cscId || '').toLowerCase().includes(query) || String(c.mobileNo || '').toLowerCase().includes(query) || String(c.vleName || '').toLowerCase().includes(query);
+                let matchStatus = (statusFilter === 'ALL') || (String(c.qcStatus || '').toLowerCase() === statusFilter.toLowerCase());
                 let matchPriority = (priorityFilter === 'ALL') || (String(c.priority || '').trim().toLowerCase() === priorityFilter.trim().toLowerCase());
-                return matchQuery && matchStatus && matchPriority;
+                return matchDistrict && matchQuery && matchStatus && matchPriority;
             });
 
             if (qcSortColumn) applySortToFiltered();
