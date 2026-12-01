@@ -467,13 +467,14 @@
                             <tr class="bg-gray-200 text-gray-700 uppercase tracking-wider select-none">
                                 <th rowspan="2" class="border border-gray-300 px-3 py-3 text-center align-middle cursor-pointer hover:bg-gray-300" onclick="sortSummaryTable('srNo')"># ↕</th>
                                 <th rowspan="2" class="border border-gray-300 px-3 py-3 align-middle cursor-pointer hover:bg-gray-300" onclick="sortSummaryTable('district')">District Name ↕</th>
-                                <th colspan="4" class="border border-gray-300 px-3 py-2 text-center bg-blue-100 text-blue-900">PV Target vs PV Done Summary</th>
+                                <th colspan="5" class="border border-gray-300 px-3 py-2 text-center bg-blue-100 text-blue-900">PV Target vs PV Done Summary</th>
                                 <th colspan="4" class="border border-gray-300 px-3 py-2 text-center bg-emerald-100 text-emerald-900">Branding and QC Status Summary</th>
                             </tr>
                             <tr class="bg-gray-100 text-gray-700 uppercase tracking-wider select-none">
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('uniqueCscPv')">Total CSC ID for PV ↕</th>
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('totalAdsk')">Total ADSK ↕</th>
-                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('totalTransacting')">Total Transacting ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('totalPriority1')">Total Priority 1 ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('totalPriority2')">Total Priority 2 ↕</th>
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center bg-blue-50 text-blue-900" onclick="sortSummaryTable('pvDone')">Total PV Done ↕</th>
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('uploaded')">Unique Branding Uploaded ↕</th>
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('approved')">Unique Approved ↕</th>
@@ -972,7 +973,7 @@
         function renderSummaryTable(data) {
             let tbody = document.getElementById('summary-table-body');
             if (!data || data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-6 text-center text-gray-500 font-semibold">Koi data available nahi hai!</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-6 text-center text-gray-500 font-semibold">Koi data available nahi hai!</td></tr>`;
                 return;
             }
 
@@ -982,7 +983,8 @@
                     <td class="border border-gray-300 px-3 py-2.5 font-bold text-gray-800">${item.district}</td>
                     <td class="border border-gray-300 px-3 py-2.5 text-center font-semibold text-blue-600">${item.uniqueCscPv || 0}</td>
                     <td class="border border-gray-300 px-3 py-2.5 text-center text-gray-700">${item.totalAdsk || 0}</td>
-                    <td class="border border-gray-300 px-3 py-2.5 text-center text-gray-700">${item.totalTransacting || 0}</td>
+                    <td class="border border-gray-300 px-3 py-2.5 text-center text-gray-700">${item.totalPriority1 || 0}</td>
+                    <td class="border border-gray-300 px-3 py-2.5 text-center text-gray-700">${item.totalPriority2 || 0}</td>
                     <td class="border border-gray-300 px-3 py-2.5 text-center font-bold text-blue-700 bg-blue-50/50 text-sm">${item.pvDone || 0}</td>
                     <td class="border border-gray-300 px-3 py-2.5 text-center text-indigo-600">${item.uploaded || 0}</td>
                     <td class="border border-gray-300 px-3 py-2.5 text-center text-green-600 font-semibold">${item.approved || 0}</td>
@@ -1045,7 +1047,8 @@
                 'District Name': item.district || '',
                 'Unique CSC ID for PV': Number(item.uniqueCscPv || 0),
                 'Total ADSK': Number(item.totalAdsk || 0),
-                'Total Transacting': Number(item.totalTransacting || 0),
+                'Total Priority 1': Number(item.totalPriority1 || 0),
+                'Total Priority 2': Number(item.totalPriority2 || 0),
                 'Total PV Done': Number(item.pvDone || 0),
                 'Unique Branding Uploaded': Number(item.uploaded || 0),
                 'Unique Approved': Number(item.approved || 0),
@@ -1272,7 +1275,7 @@
             filteredQcCenters = allQcCenters.filter(c => {
                 let matchQuery = c.cscId.toLowerCase().includes(query) || c.mobileNo.toLowerCase().includes(query) || c.vleName.toLowerCase().includes(query);
                 let matchStatus = (statusFilter === 'ALL') || (c.qcStatus.toLowerCase() === statusFilter.toLowerCase());
-                let matchPriority = (priorityFilter === 'ALL') || (c.priority === priorityFilter);
+                let matchPriority = (priorityFilter === 'ALL') || (String(c.priority || '').trim().toLowerCase() === priorityFilter.trim().toLowerCase());
                 return matchQuery && matchStatus && matchPriority;
             });
 
