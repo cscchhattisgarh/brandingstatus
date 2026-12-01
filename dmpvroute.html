@@ -29,7 +29,7 @@
     <div id="global-loader" class="fixed inset-0 bg-black bg-opacity-60 z-[9999] flex flex-col items-center justify-center hidden">
         <div class="bg-white px-8 py-6 rounded-2xl shadow-2xl flex flex-col items-center space-y-4 border border-gray-100 animate-pulse">
             <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent"></div>
-            <p id="global-loader-text" class="text-gray-800 font-bold text-base tracking-wide">Kripya prateeksha karein, process ho raha hai...</p>
+            <p id="global-loader-text" class="text-gray-800 font-bold text-base tracking-wide">Please wait, processing your request...</p>
         </div>
     </div>
 
@@ -191,7 +191,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Select District:</label>
                         <select id="district-select" onchange="onDistrictChangeForRoute()" class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white">
-                            <option value="">-- District Select Karein --</option>
+                            <option value="">-- Select District --</option>
                             <option value="Balod">Balod</option>
                             <option value="Baloda Bazar">Baloda Bazar</option>
                             <option value="Balrampur">Balrampur</option>
@@ -234,7 +234,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Starting Point Select Karein:</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Select Starting Point:</label>
                         <select id="start-type" onchange="toggleStartInput()" class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white">
                             <option value="gps">📍 Use My Current GPS Location</option>
                             <option value="manual">✍ Enter Manual Lat, Long</option>
@@ -243,8 +243,8 @@
                 </div>
 
                 <div id="manual-box" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                    <input type="text" id="manual-lat" placeholder="Latitude (jaise: 20.735)" class="px-4 py-2 border border-gray-300 rounded-lg">
-                    <input type="text" id="manual-lon" placeholder="Longitude (jaise: 81.318)" class="px-4 py-2 border border-gray-300 rounded-lg">
+                    <input type="text" id="manual-lat" placeholder="Latitude (e.g., 20.735)" class="px-4 py-2 border border-gray-300 rounded-lg">
+                    <input type="text" id="manual-lon" placeholder="Longitude (e.g., 81.318)" class="px-4 py-2 border border-gray-300 rounded-lg">
                 </div>
 
                 <div class="flex justify-end pt-2">
@@ -255,8 +255,8 @@
             </div>
 
             <div id="welcome-msg" class="bg-white p-8 rounded-xl text-center text-gray-500 shadow-sm border border-gray-200">
-                <p class="text-lg font-medium text-gray-700">👋 Namaste!</p>
-                <p class="text-sm text-gray-500 mt-1">Dropdown se apna <b>District</b> chun kar aur starting point select karke button dabayein.</p>
+                <p class="text-lg font-medium text-gray-700">👋 Welcome!</p>
+                <p class="text-sm text-gray-500 mt-1">Select your <b>District</b> and starting point from the dropdowns above, then click the button to load centers.</p>
             </div>
 
             <div id="content-container" class="hidden space-y-6">
@@ -500,11 +500,11 @@
     <!-- REJECTION REMARK MODAL -->
     <div id="reject-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
         <div class="bg-white p-6 rounded-xl shadow-lg max-w-md w-full mx-4 space-y-4">
-            <h3 class="text-lg font-bold text-red-600">❌ Rejection Remark Chuniye</h3>
-            <p class="text-xs text-gray-500">Kripya karan batayein ki kyu photo reject ki ja rahi hai:</p>
+            <h3 class="text-lg font-bold text-red-600">❌ Select Rejection Remark</h3>
+            <p class="text-xs text-gray-500">Please specify the reason for rejecting this photo:</p>
             
             <select id="rejection-remark-select" onchange="handleRejectReasonChange()" class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-sm">
-                <option value="">-- Reason Select Karein --</option>
+                <option value="">-- Select Reason --</option>
                 <option value="Common Branding Ka Banner nhi laga hai">Common Branding Ka Banner nhi laga hai</option>
                 <option value="Lohe Ke Frame Me Banner Nahi Laga Hai">Lohe Ke Frame Me Banner Nahi Laga Hai</option>
                 <option value="Branding Ka Poster Clear Dikhai Nhi De Raha Hai">Branding Ka Poster Clear Dikhai Nhi De Raha Hai</option>
@@ -515,7 +515,7 @@
             </select>
 
             <div id="other-reason-box" class="hidden pt-1">
-                <input type="text" id="custom-rejection-remark" placeholder="Apna reason yahan type karein..." class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-red-500">
+                <input type="text" id="custom-rejection-remark" placeholder="Enter custom rejection reason..." class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-red-500">
             </div>
 
             <div class="flex justify-end gap-2 pt-2">
@@ -641,7 +641,7 @@
 
         // Tab 3 Functions (Pending VLEs)
         async function loadPendingVLEsList() {
-            showGlobalLoader('Pending VLEs ki list load ho rahi hai...');
+            showGlobalLoader('Loading pending VLEs list, please wait...');
             try {
                 let response = await fetch(`${API_URL}?action=getPendingVLEsList`);
                 let result = await response.json();
@@ -675,17 +675,17 @@
                     document.getElementById('pending-content-container').classList.remove('hidden');
                     filterPendingVLEs();
                 } else {
-                    alert('Data load karne mein samasya aayi.');
+                    alert('Failed to load pending VLEs data.');
                 }
             } catch (err) {
                 hideGlobalLoader();
                 console.error(err);
-                alert('Connection error! Kripya dobara koshish karein.');
+                alert('Connection error! Please try again.');
             }
         }
 
         function triggerMasterPVSync() {
-            showGlobalLoader('Master sheet me PV Data sync ho raha hai, kripya prateeksha karein...');
+            showGlobalLoader('Syncing PV data to Master Sheet, please wait...');
             fetch(`${API_URL}?action=syncMasterPV`)
                 .then(response => response.json())
                 .then(data => {
@@ -700,7 +700,7 @@
                 .catch(err => {
                     hideGlobalLoader();
                     console.error(err);
-                    alert('Network error! Kripya dobara koshish karein.');
+                    alert('Network error! Please try again.');
                 });
         }
 
@@ -772,7 +772,7 @@
             if (pendingCurrentPage > totalPages) pendingCurrentPage = totalPages;
 
             if (filteredPendingVLEs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-6 text-center text-gray-500 font-semibold">Koi pending VLE nahi mila!</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-6 text-center text-gray-500 font-semibold">No pending VLEs found!</td></tr>`;
                 document.getElementById('pending-pagination-info').innerText = `Showing 0-0 of 0`;
                 updatePendingPageJumpDropdown(1, 1);
                 return;
@@ -845,7 +845,7 @@
             const remark = select?.value || '';
 
             if (!row || !remark) {
-                alert('Submit karne se pehle remark chunein.');
+                alert('Please select a remark before submitting.');
                 return;
             }
 
@@ -862,17 +862,17 @@
             try {
                 const response = await fetch(`${API_URL}?${params.toString()}`);
                 const result = await response.json();
-                if (!result.success) throw new Error(result.message || 'Remark save nahi hua.');
+                if (!result.success) throw new Error(result.message || 'Failed to save remark.');
 
                 row.pendingUploadRemark = remark;
                 row.remarkEditing = false;
                 renderPendingVLETable();
-                alert(result.message || 'Remark Google Sheet mein save ho gaya.');
+                alert(result.message || 'Remark saved to Google Sheet.');
             } catch (err) {
                 console.error('Pending VLE remark save error:', err);
                 button.disabled = false;
                 button.textContent = 'Submit';
-                alert(err.message || 'Remark save nahi ho saka. Backend action check karein.');
+                alert(err.message || 'Unable to save remark. Please check the backend action.');
             }
         }
         function updatePendingPageJumpDropdown(curr, total) {
@@ -908,7 +908,7 @@
             }
 
             if (!dataToExport || dataToExport.length === 0) {
-                alert('Export ke liye koi data available nahi hai!');
+                alert('No data available to export!');
                 return;
             }
 
@@ -973,7 +973,7 @@
         function renderSummaryTable(data) {
             let tbody = document.getElementById('summary-table-body');
             if (!data || data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-6 text-center text-gray-500 font-semibold">Koi data available nahi hai!</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-6 text-center text-gray-500 font-semibold">No data available!</td></tr>`;
                 return;
             }
 
@@ -1038,7 +1038,7 @@
             );
 
             if (!exportData.length) {
-                alert('Export karne ke liye summary data available nahi hai.');
+                alert('No summary data available to export.');
                 return;
             }
 
@@ -1162,13 +1162,13 @@
             let selectVal = document.getElementById('rejection-remark-select').value;
             let reason = selectVal;
             if (!selectVal) {
-                alert('Kripya rejection ka karan select karein!');
+                alert('Please select a rejection reason!');
                 return;
             }
             if (selectVal === 'Other Issue') {
                 let customText = document.getElementById('custom-rejection-remark').value.trim();
                 if (!customText) {
-                    alert('Kripya "Other Issue" ke liye karan type karein!');
+                    alert('Please enter a reason for "Other Issue"!');
                     return;
                 }
                 reason = customText;
@@ -1181,7 +1181,7 @@
         }
 
         async function submitQcAction(cscId, status, remark, rowIndex) {
-            showGlobalLoader(`Status update ho raha hai (${status})...`);
+            showGlobalLoader(`Updating status (${status}), please wait...`);
             try {
                 let response = await fetch(API_URL, {
                     method: 'POST',
@@ -1195,12 +1195,12 @@
                     alert(`Success: Status successfully updated to ${status}!`);
                 } else {
                     hideGlobalLoader();
-                    alert('Status update karne mein asafalta aayi: ' + (result.message || 'Unknown error'));
+                    alert('Failed to update status: ' + (result.message || 'Unknown error'));
                 }
             } catch (err) {
                 hideGlobalLoader();
                 console.error(err);
-                alert('Connection error! Kripya dobara koshish karein.');
+                alert('Connection error! Please try again.');
             }
         }
 
@@ -1208,7 +1208,7 @@
             document.getElementById('qc-search').value = '';
             document.getElementById('qc-status-filter').value = 'ALL';
             let district = document.getElementById('qc-district-select').value;
-            showGlobalLoader('Data fetch ho raha hai, kripya prateeksha karein...');
+            showGlobalLoader('Fetching data, please wait...');
 
             try {
                 let response = await fetch(`${API_URL}?action=getPendingQC&district=${encodeURIComponent(district)}`);
@@ -1238,17 +1238,17 @@
                     document.getElementById('qc-content-container').classList.remove('hidden');
                     renderQCTable();
                 } else {
-                    alert('Data load karne mein samasya aayi.');
+                    alert('Failed to load data.');
                 }
             } catch (err) {
                 hideGlobalLoader();
                 console.error(err);
-                alert('Connection error! Kripya dobara koshish karein.');
+                alert('Connection error! Please try again.');
             }
         }
 
         function triggerPVSync() {
-            showGlobalLoader('PV Data sync ho raha hai, kripya prateeksha karein...');
+            showGlobalLoader('Syncing PV data, please wait...');
             fetch(`${API_URL}?action=syncPV`)
                 .then(response => response.json())
                 .then(data => {
@@ -1263,7 +1263,7 @@
                 .catch(err => {
                     hideGlobalLoader();
                     console.error(err);
-                    alert('Network error! Kripya dobara koshish karein.');
+                    alert('Network error! Please try again.');
                 });
         }
 
@@ -1314,7 +1314,7 @@
             if (currentPage > totalPages) currentPage = totalPages;
 
             if (filteredQcCenters.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-6 text-center text-gray-500 font-semibold">Koi records nahi mile!</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-6 text-center text-gray-500 font-semibold">No records found!</td></tr>`;
                 document.getElementById('pagination-info').innerText = `Showing 0-0 of 0`;
                 updatePageJumpDropdown(1, 1);
                 return;
@@ -1348,7 +1348,7 @@
                             </div>
                         </td>
                         <td class="border border-gray-300 px-3 py-3 text-sm">
-                            <div class="text-gray-800 font-medium text-xs mb-1">${c.address || 'Address available nahi hai'}</div>
+                            <div class="text-gray-800 font-medium text-xs mb-1">${c.address || 'Address not available'}</div>
                             ${c.lat && c.lon ? `<a href="https://www.google.com/maps?q=${c.lat},${c.lon}" target="_blank" class="inline-block bg-blue-50 text-blue-800 px-2 py-0.5 rounded text-xs font-semibold hover:bg-blue-100">🗺️ Map</a>` : 'N/A'}
                         </td>
                         <td class="border border-gray-300 px-3 py-3 text-sm text-center">${renderThumbnailHtml(c.photoLink)}</td>
@@ -1407,29 +1407,30 @@
 
         async function loadNearestCenters() {
             let district = document.getElementById('district-select').value;
-            if (!district) { alert('Kripya pehle district select karein!'); return; }
+            if (!district) { alert('Please select a district first!'); return; }
             let startType = document.getElementById('start-type').value;
             let lat = '', lon = '';
 
             if (startType === 'manual') {
                 lat = document.getElementById('manual-lat').value;
                 lon = document.getElementById('manual-lon').value;
-                if (!lat || !lon) { alert('Kripya manual Latitude aur Longitude enter karein!'); return; }
+                if (!lat || !lon) { alert('Please enter manual Latitude and Longitude!'); return; }
                 proceedLoadRoute(district, lat, lon);
             } else {
                 if (navigator.geolocation) {
-                    showGlobalLoader('Aapki GPS location li ja rahi hai...');
+                    showGlobalLoader('Fetching your GPS location, please wait...');
                     navigator.geolocation.getCurrentPosition(
                         (position) => { proceedLoadRoute(district, position.coords.latitude, position.coords.longitude); },
-                        (error) => { hideGlobalLoader(); alert('GPS location fetch karne mein asafalta: ' + error.message); }
+                        (error) => { hideGlobalLoader(); alert('Failed to fetch GPS location: ' + error.message + '\nPlease use the "Enter Manual Lat, Long" option.'); },
+                        { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
                     );
-                } else { alert('Geolocation support nahi hai.'); }
+                } else { alert('Geolocation is not supported by your browser.'); }
             }
         }
 
         async function proceedLoadRoute(district, lat, lon) {
             currentStartLat = parseFloat(lat); currentStartLon = parseFloat(lon);
-            showGlobalLoader('Smart sequential route calculate ho raha hai...');
+            showGlobalLoader('Calculating smart sequential route, please wait...');
             document.getElementById('welcome-msg').classList.add('hidden');
             document.getElementById('content-container').classList.add('hidden');
 
@@ -1445,9 +1446,9 @@
                     document.getElementById('list-title').innerText = `Smart Sequential Route (${fetchedCenters.length} Centers Found)`;
                     renderRouteTable();
                     renderMiniMap();
-                } else { alert('Route data load karne mein samasya aayi.'); }
+                } else { alert('Failed to load route data.'); }
             } catch (err) {
-                hideGlobalLoader(); console.error(err); alert('Connection error!');
+                hideGlobalLoader(); console.error(err); alert('Connection error! Please try again.');
             }
         }
 
@@ -1468,7 +1469,7 @@
             });
 
             if (selectAllCheckbox.checked && checkboxes.length > 15) {
-                alert('Maximum 15 centers hi ek baar mein select ho sakte hain!');
+                alert('A maximum of 15 centers can be selected at once!');
             }
         }
 
@@ -1476,7 +1477,7 @@
             let checkedCount = document.querySelectorAll('.route-row-checkbox:checked').length;
             if (checkedCount > 15) {
                 cb.checked = false;
-                alert('Aap maximum sirf 15 centers hi select kar sakte hain!');
+                alert('You can select a maximum of 15 centers!');
             }
         }
 
@@ -1490,7 +1491,7 @@
             });
 
             if (displayCenters.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-gray-500 font-semibold">Is block ke liye koi unverified centers nahi mile!</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-gray-500 font-semibold">No unverified centers found for this block!</td></tr>`;
                 return;
             }
 
@@ -1509,7 +1510,7 @@
                     </td>
                     <td class="border border-gray-300 px-4 py-3 text-sm font-bold text-emerald-600">${c.distance !== null ? `${c.distance.toFixed(2)} km` : 'N/A'}</td>
                     <td class="border border-gray-300 px-4 py-3 text-sm">
-                        <div class="text-gray-800 font-medium text-xs mb-1">${c.address || 'Address available nahi hai'}</div>
+                        <div class="text-gray-800 font-medium text-xs mb-1">${c.address || 'Address not available'}</div>
                         ${c.lat && c.lon ? `<a href="https://www.google.com/maps?q=${c.lat},${c.lon}" target="_blank" class="inline-block bg-blue-50 text-blue-800 px-2 py-0.5 rounded text-xs font-semibold hover:bg-blue-100">🗺️ Open Map</a>` : '<span class="text-xs text-gray-400">Map N/A</span>'}
                     </td>
                     <td class="border border-gray-300 px-4 py-3 text-sm text-center">${renderThumbnailHtml(c.photoLink)}</td>
@@ -1546,7 +1547,7 @@
         }
 
         function openGoogleMapsRouteOverall() {
-            if (fetchedCenters.length === 0) { alert('Koi centers available nahi hain!'); return; }
+            if (fetchedCenters.length === 0) { alert('No centers available!'); return; }
             let subset = fetchedCenters.slice(0, 15);
 
             let origin = (!isNaN(currentStartLat) && !isNaN(currentStartLon)) ? `${currentStartLat},${currentStartLon}` : `${subset[0].lat},${subset[0].lon}`;
@@ -1565,19 +1566,19 @@
             });
 
             if (checkedCscIds.size === 0) {
-                alert('Kripya route ke liye kam se kam ek center select (checkbox tick) karein!');
+                alert('Please select at least one center for the route!');
                 return;
             }
 
             if (checkedCscIds.size > 15) {
-                alert('Aap maximum 15 centers hi select kar sakte hain!');
+                alert('You can select a maximum of 15 centers!');
                 return;
             }
 
             let subset = fetchedCenters.filter(c => checkedCscIds.has(String(c.cscId)));
 
             if (subset.length === 0) {
-                alert('Selected criteria ke anusaar koi valid centers nahi mile!');
+                alert('No valid centers found for the selected criteria!');
                 return;
             }
 
@@ -1591,7 +1592,7 @@
         }
 
         function exportQCTableToExcel() {
-            if (!filteredQcCenters || filteredQcCenters.length === 0) { alert('Export ke liye data nahi hai!'); return; }
+            if (!filteredQcCenters || filteredQcCenters.length === 0) { alert('No data available to export!'); return; }
             let csvRows = ["S.No,District,Block,CSC ID,VLE Name,Mobile No,Address,Priority,Status"];
             filteredQcCenters.forEach((c, idx) => {
                 csvRows.push([idx + 1, `"${c.district}"`, `"${c.block}"`, `"${c.cscId}"`, `"${c.vleName}"`, `"${c.mobileNo}"`, `"${c.address}"`, `"${c.priority}"`, `"${c.qcStatus}"`].join(","));
@@ -1607,7 +1608,7 @@
         }
 
         function exportRouteTableToExcel() {
-            if (!fetchedCenters || fetchedCenters.length === 0) { alert('Export ke liye data nahi hai!'); return; }
+            if (!fetchedCenters || fetchedCenters.length === 0) { alert('No data available to export!'); return; }
             let csvRows = ["S.No,District,Block,CSC ID,VLE Name,Mobile No,Address,Distance"];
             fetchedCenters.forEach((c, idx) => {
                 csvRows.push([idx + 1, `"${c.district}"`, `"${c.block}"`, `"${c.cscId}"`, `"${c.vleName}"`, `"${c.mobileNo}"`, `"${c.address}"`, `"${c.distance} km"`].join(","));
