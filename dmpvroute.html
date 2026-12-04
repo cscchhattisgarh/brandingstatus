@@ -421,6 +421,9 @@
                 <div class="flex items-center justify-between flex-wrap gap-4">
                     <p class="text-xs text-gray-500">Master Sheet aur Form Responses ke aadhar par district-wise detailed summary.</p>
                     <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="downloadDMRemarkList()" class="bg-purple-600 hover:bg-purple-700 text-white font-medium px-4 py-2.5 rounded-lg shadow transition text-sm flex items-center gap-2">
+                            📥 Download DM Remark List
+                        </button>
                         <button onclick="exportSummaryToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2.5 rounded-lg shadow transition text-sm flex items-center gap-2">
                             📊 Export to Excel
                         </button>
@@ -468,7 +471,7 @@
                                 <th rowspan="2" class="border border-gray-300 px-3 py-3 text-center align-middle cursor-pointer hover:bg-gray-300" onclick="sortSummaryTable('srNo')"># ↕</th>
                                 <th rowspan="2" class="border border-gray-300 px-3 py-3 align-middle cursor-pointer hover:bg-gray-300" onclick="sortSummaryTable('district')">District Name ↕</th>
                                 <th colspan="5" class="border border-gray-300 px-3 py-2 text-center bg-blue-100 text-blue-900">PV Target vs PV Done Summary</th>
-                                <th colspan="4" class="border border-gray-300 px-3 py-2 text-center bg-emerald-100 text-emerald-900">Branding and QC Status Summary</th>
+                                <th colspan="5" class="border border-gray-300 px-3 py-2 text-center bg-emerald-100 text-emerald-900">Branding and QC Status Summary</th>
                             </tr>
                             <tr class="bg-gray-100 text-gray-700 uppercase tracking-wider select-none">
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('uniqueCscPv')">Total CSC ID for PV ↕</th>
@@ -480,6 +483,7 @@
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('approved')">Unique Approved ↕</th>
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('pending')">Unique Pending QC ↕</th>
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('rejected')">Unique Rejected ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center bg-purple-50 text-purple-900" onclick="sortSummaryTable('dmRemarkCount')">DM Remark ↕</th>
                             </tr>
                         </thead>
                         <tbody id="summary-table-body" class="divide-y divide-gray-300"></tbody>
@@ -985,7 +989,7 @@
         function renderSummaryTable(data) {
             let tbody = document.getElementById('summary-table-body');
             if (!data || data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-6 text-center text-gray-500 font-semibold">No data available!</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="12" class="px-4 py-6 text-center text-gray-500 font-semibold">No data available!</td></tr>`;
                 return;
             }
 
@@ -1002,6 +1006,7 @@
                     <td class="border border-gray-300 px-3 py-2.5 text-center text-green-600 font-semibold">${item.approved || 0}</td>
                     <td class="border border-gray-300 px-3 py-2.5 text-center text-amber-600 font-semibold">${item.pending || 0}</td>
                     <td class="border border-gray-300 px-3 py-2.5 text-center text-red-600 font-semibold">${item.rejected || 0}</td>
+                    <td class="border border-gray-300 px-3 py-2.5 text-center text-purple-700 bg-purple-50/50 font-semibold">${item.dmRemarkCount || 0}</td>
                 </tr>
             `).join('');
         }
@@ -1042,6 +1047,22 @@
             renderSummaryTable(filtered);
         }
 
+        function downloadCsvFromObjects(rows, filename) {
+            const csv = [
+                Object.keys(rows[0]),
+                ...rows.map(row => Object.values(row))
+            ].map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+            const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
         function exportSummaryToExcel() {
             const searchInput = document.getElementById('summary-search');
             const query = String(searchInput?.value || '').trim().toLowerCase();
@@ -1065,23 +1086,50 @@
                 'Unique Branding Uploaded': Number(item.uploaded || 0),
                 'Unique Approved': Number(item.approved || 0),
                 'Unique Pending QC': Number(item.pending || 0),
-                'Unique Rejected': Number(item.rejected || 0)
+                'Unique Rejected': Number(item.rejected || 0),
+                'DM Remark': Number(item.dmRemarkCount || 0)
             }));
 
-            const csv = [
-                Object.keys(rows[0]),
-                ...rows.map(row => Object.values(row))
-            ].map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
-            const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
             const date = new Date().toISOString().slice(0, 10);
-            link.href = url;
-            link.download = `District_Summary_${date}.csv`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
+            downloadCsvFromObjects(rows, `District_Summary_${date}.csv`);
+        }
+
+        async function downloadDMRemarkList() {
+            showGlobalLoader('Fetching DM Remark list, please wait...');
+            try {
+                const response = await fetch(`${API_URL}?action=getDMRemarkList`);
+                const result = await response.json();
+                hideGlobalLoader();
+
+                if (!result.success) {
+                    alert(result.message || 'Failed to load DM Remark list.');
+                    return;
+                }
+
+                const list = result.data || [];
+                if (list.length === 0) {
+                    alert('No DM remarks found to download.');
+                    return;
+                }
+
+                const rows = list.map((item, index) => ({
+                    'S.No': index + 1,
+                    'District': item.district || '',
+                    'Block': item.block || '',
+                    'CSC ID': item.cscId || '',
+                    'VLE Name': item.vleName || '',
+                    'Mobile No': item.mobileNo || '',
+                    'Priority Status': item.priority || '',
+                    'DM Remark': item.remark || ''
+                }));
+
+                const date = new Date().toISOString().slice(0, 10);
+                downloadCsvFromObjects(rows, `DM_Remark_List_${date}.csv`);
+            } catch (err) {
+                hideGlobalLoader();
+                console.error('DM Remark list download error:', err);
+                alert('Connection error! Please try again.');
+            }
         }
 
         function getDirectDriveUrl(url) {
