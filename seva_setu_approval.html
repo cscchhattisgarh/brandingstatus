@@ -515,11 +515,20 @@
 
     function closeProcessModal() { document.getElementById('processModal').classList.remove('open'); }
 
+    function getQcApiKey() {
+      let key = (sessionStorage.getItem('sewa_qc_api_key') || '').trim();
+      if (!key) {
+        key = (prompt('Enter Sewa Setu QC Access Key (leave blank if not enabled yet):') || '').trim();
+        if (key) sessionStorage.setItem('sewa_qc_api_key', key);
+      }
+      return key;
+    }
+
     function updateEntry(row, status, remark, card) {
       card.querySelectorAll('button,select').forEach(function(el) { el.disabled = true; });
       showProcessingPopup();
       const requestId = 'qc-' + ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2));
-      const payload = { action: 'qcUpdate', requestId: requestId, row: row, status: status, remark: remark };
+      const payload = { action: 'qcUpdate', requestId: requestId, row: row, status: status, remark: remark, apiKey: getQcApiKey() };
       const form = document.createElement('form'); form.method = 'POST'; form.action = BACKEND_URL; form.target = 'backendFrame'; form.style.display = 'none';
       const input = document.createElement('input'); input.type = 'hidden'; input.name = 'payload'; input.value = JSON.stringify(payload); form.appendChild(input); document.body.appendChild(form); form.submit(); form.remove();
       const deadline = Date.now() + 30000;
