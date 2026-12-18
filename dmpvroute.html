@@ -590,8 +590,51 @@
         let pendingSortColumn = null;
         let pendingSortAsc = true;
 
-        // Auto-load summary data in background when page loads
+        let LOCKED_DM_DISTRICT = "";
+
+        function getLockedDmDistrictFromUrl() {
+            try {
+                const hashParams = new URLSearchParams(String(window.location.hash || "").replace(/^#/, ""));
+                const searchParams = new URLSearchParams(window.location.search);
+                return String(hashParams.get("dmDistrict") || searchParams.get("dmDistrict") || "").trim();
+            } catch (e) {
+                return "";
+            }
+        }
+
+        function applyLockedDistrictToSelect(selectId, lockedDist) {
+            const sel = document.getElementById(selectId);
+            if (!sel || !lockedDist) return;
+            const targetKey = normalizeDistrictName(lockedDist);
+            const matched = Array.from(sel.options).find(opt =>
+                opt.value && opt.value !== "ALL" && normalizeDistrictName(opt.value) === targetKey
+            );
+            if (matched) {
+                sel.value = matched.value;
+                LOCKED_DM_DISTRICT = matched.value;
+            } else {
+                const opt = document.createElement("option");
+                opt.value = lockedDist.toUpperCase();
+                opt.textContent = lockedDist.toUpperCase();
+                sel.appendChild(opt);
+                sel.value = opt.value;
+                LOCKED_DM_DISTRICT = opt.value;
+            }
+            sel.disabled = true;
+            sel.classList.add("bg-slate-100", "cursor-not-allowed", "font-bold", "text-blue-900");
+        }
+
+        // Auto-load summary data in background when page loads + lock DM district if launched from DM Panel
         window.addEventListener('DOMContentLoaded', (event) => {
+            const rawLocked = getLockedDmDistrictFromUrl();
+            if (rawLocked) {
+                applyLockedDistrictToSelect('qc-district-select', rawLocked);
+                applyLockedDistrictToSelect('district-select', rawLocked);
+                applyLockedDistrictToSelect('pending-district-select', rawLocked);
+                if (typeof onDistrictChangeForRoute === 'function') onDistrictChangeForRoute();
+                const badge = document.getElementById('total-badge');
+                if (badge) badge.textContent = `🔒 District: ${LOCKED_DM_DISTRICT}`;
+            }
             loadSummaryData();
         });
 
@@ -646,7 +689,8 @@
         async function loadPendingVLEsList() {
             showGlobalLoader('Loading pending VLEs list, please wait...');
             try {
-                let response = await fetch(`${API_URL}?action=getPendingVLEsList`);
+                let distParam = LOCKED_DM_DISTRICT ? LOCKED_DM_DISTRICT : 'ALL';
+                let response = await fetch(`${API_URL}?action=getPendingVLEsList&district=${encodeURIComponent(distParam)}`);
                 let result = await response.json();
                 hideGlobalLoader();
 
@@ -1284,7 +1328,8 @@
             showGlobalLoader('Fetching data, please wait...');
 
             try {
-                let response = await fetch(`${API_URL}?action=getPendingQC&district=ALL`);
+                let distParam = LOCKED_DM_DISTRICT ? LOCKED_DM_DISTRICT : 'ALL';
+                let response = await fetch(`${API_URL}?action=getPendingQC&district=${encodeURIComponent(distParam)}`);
                 let result = await response.json();
                 hideGlobalLoader();
 
