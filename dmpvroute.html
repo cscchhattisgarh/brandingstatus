@@ -121,6 +121,44 @@
                 </div>
             </div>
 
+            <!-- District Summary Strip for Tab 1 -->
+            <div id="qc-district-summary-box" class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 hidden">
+                <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+                    <h3 id="qc-district-summary-title" class="text-sm font-bold text-gray-800">📊 District Summary</h3>
+                    <span class="text-[11px] text-gray-500 font-medium">Master Sheet & Form Responses ke aadhar par</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                    <div class="bg-blue-50/70 p-3 rounded-lg border border-blue-200 border-l-4 border-l-blue-600">
+                        <p class="text-[10px] font-bold text-gray-500 uppercase">Blocked ID (PV)</p>
+                        <h4 id="qc-sum-total" class="text-lg font-bold text-blue-800 mt-0.5">0</h4>
+                    </div>
+                    <div class="bg-indigo-50/70 p-3 rounded-lg border border-indigo-200 border-l-4 border-l-indigo-600">
+                        <p class="text-[10px] font-bold text-gray-500 uppercase">Uploaded</p>
+                        <h4 id="qc-sum-uploaded" class="text-lg font-bold text-indigo-700 mt-0.5">0</h4>
+                    </div>
+                    <div class="bg-green-50/70 p-3 rounded-lg border border-green-200 border-l-4 border-l-green-600">
+                        <p class="text-[10px] font-bold text-gray-500 uppercase">Approved</p>
+                        <h4 id="qc-sum-approved" class="text-lg font-bold text-green-700 mt-0.5">0</h4>
+                    </div>
+                    <div class="bg-emerald-50/70 p-3 rounded-lg border border-emerald-200 border-l-4 border-l-emerald-600">
+                        <p class="text-[10px] font-bold text-gray-500 uppercase">PV Done</p>
+                        <h4 id="qc-sum-pvdone" class="text-lg font-bold text-emerald-700 mt-0.5">0</h4>
+                    </div>
+                    <div class="bg-amber-50/70 p-3 rounded-lg border border-amber-200 border-l-4 border-l-amber-500">
+                        <p class="text-[10px] font-bold text-gray-500 uppercase">Pending QC</p>
+                        <h4 id="qc-sum-pending" class="text-lg font-bold text-amber-700 mt-0.5">0</h4>
+                    </div>
+                    <div class="bg-red-50/70 p-3 rounded-lg border border-red-200 border-l-4 border-l-red-600">
+                        <p class="text-[10px] font-bold text-gray-500 uppercase">Rejected</p>
+                        <h4 id="qc-sum-rejected" class="text-lg font-bold text-red-700 mt-0.5">0</h4>
+                    </div>
+                    <div class="bg-purple-50/70 p-3 rounded-lg border border-purple-200 border-l-4 border-l-purple-600">
+                        <p class="text-[10px] font-bold text-gray-500 uppercase">DM Remark</p>
+                        <h4 id="qc-sum-remark" class="text-lg font-bold text-purple-700 mt-0.5">0</h4>
+                    </div>
+                </div>
+            </div>
+
             <div id="qc-controls" class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 hidden flex flex-wrap gap-4 items-center justify-between">
                 <div class="w-full sm:w-64">
                     <input type="text" id="qc-search" onkeyup="filterQCData()" placeholder="🔍 Search CSC ID or Mobile..." class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none">
@@ -1000,9 +1038,50 @@
 
         // Summary Dashboard Data Loading Function
         let summaryDataList = [];
+        let summaryTotalsCache = null;
         let summaryOriginalOrder = new Map();
         let summarySortCol = null;
         let summarySortAsc = true;
+
+        function updateQcDistrictSummaryStrip() {
+            const box = document.getElementById('qc-district-summary-box');
+            const titleEl = document.getElementById('qc-district-summary-title');
+            const sel = document.getElementById('qc-district-select');
+            if (!box || !sel || (!summaryDataList.length && !summaryTotalsCache)) return;
+
+            const selectedDist = LOCKED_DM_DISTRICT || sel.value || 'ALL';
+            let stats = null;
+
+            if (selectedDist === 'ALL') {
+                const uploadedSum = summaryDataList.reduce((acc, item) => acc + Number(item.uploaded || 0), 0);
+                const remarkSum = summaryDataList.reduce((acc, item) => acc + Number(item.dmRemarkCount || 0), 0);
+                const t = summaryTotalsCache || {};
+                stats = {
+                    uniqueCscPv: t.total || 0,
+                    uploaded: uploadedSum,
+                    approved: t.approved || 0,
+                    pvDone: t.pvDone || 0,
+                    pending: t.pending || 0,
+                    rejected: t.rejected || 0,
+                    dmRemarkCount: remarkSum
+                };
+                if (titleEl) titleEl.textContent = '📊 State Summary (All Districts)';
+            } else {
+                const normTarget = normalizeDistrictName(selectedDist);
+                const found = summaryDataList.find(item => normalizeDistrictName(item.district) === normTarget);
+                stats = found || { uniqueCscPv: 0, uploaded: 0, approved: 0, pvDone: 0, pending: 0, rejected: 0, dmRemarkCount: 0 };
+                if (titleEl) titleEl.textContent = `📊 ${found ? found.district : selectedDist} — District Summary`;
+            }
+
+            document.getElementById('qc-sum-total').innerText = stats.uniqueCscPv || 0;
+            document.getElementById('qc-sum-uploaded').innerText = stats.uploaded || 0;
+            document.getElementById('qc-sum-approved').innerText = stats.approved || 0;
+            document.getElementById('qc-sum-pvdone').innerText = stats.pvDone || 0;
+            document.getElementById('qc-sum-pending').innerText = stats.pending || 0;
+            document.getElementById('qc-sum-rejected').innerText = stats.rejected || 0;
+            document.getElementById('qc-sum-remark').innerText = stats.dmRemarkCount || 0;
+            box.classList.remove('hidden');
+        }
 
         async function loadSummaryData(showLoader = false) {
             if (showLoader) {
@@ -1014,6 +1093,7 @@
 
                 if (result.success) {
                     summaryDataList = result.data || [];
+                    summaryTotalsCache = result.totals || null;
                     summaryOriginalOrder = new Map(summaryDataList.map((item, index) => [item, index]));
                     
                     if (result.totals) {
@@ -1025,6 +1105,7 @@
                     }
 
                     renderSummaryTable(summaryDataList);
+                    updateQcDistrictSummaryStrip();
                 } else if (showLoader) {
                     alert('Failed to refresh summary data.');
                 }
@@ -1373,6 +1454,7 @@
                 let result = await response.json();
                 if (result.success) {
                     await loadPendingQC();
+                    loadSummaryData(false);
                     hideGlobalLoader();
                     alert(`Success: Status successfully updated to ${status}!`);
                 } else {
@@ -1389,6 +1471,7 @@
         let qcDataLoaded = false;
 
         function onQcDistrictChange() {
+            updateQcDistrictSummaryStrip();
             if (qcDataLoaded) {
                 filterQCData();
             }
