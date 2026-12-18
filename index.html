@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CSC ID Verification & Branding Portal</title>
+    <title>VLE ID Verification & Branding Portal</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -20,7 +20,7 @@
 
         <!-- Header -->
         <div class="text-center mb-6">
-            <h1 class="text-2xl md:text-3xl font-bold text-indigo-700">CSC ID Verification & Branding Portal</h1>
+            <h1 class="text-2xl md:text-3xl font-bold text-indigo-700">VLE ID Verification & Branding Portal</h1>
         </div>
 
         <!-- Navigation Tabs -->
@@ -36,7 +36,7 @@
         <!-- Download PDF Banner -->
         <div class="mb-6 bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-200 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between shadow-sm">
             <div class="mb-3 sm:mb-0 text-center sm:text-left">
-                <h3 class="text-indigo-900 font-bold text-base">🎨 CSC Common Branding Format</h3>
+                <h3 class="text-indigo-900 font-bold text-base">🎨 Common Branding Format</h3>
                 <p class="text-gray-600 text-xs mt-0.5">VLEs ke liye official branding banner ka PDF format yahan se download karein.</p>
             </div>
             <a href="https://jaankari.csccloud.in/document/Generic-CSC-Common-Branding-Banner-Final.pdf" target="_blank" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-lg shadow transition duration-200 text-sm flex items-center gap-2 whitespace-nowrap">
@@ -157,8 +157,8 @@
                     <label class="flex items-start gap-2.5 cursor-pointer font-medium">
                         <input type="checkbox" id="dpdpConsent" name="dpdpConsent" value="DPDP-v1.0" required class="mt-0.5 h-4 w-4 accent-indigo-600 shrink-0">
                         <span>
-                            <strong>सहमति एवं गोपनीयता सूचना (DPDP Act 2025 — v1.0):</strong> मैं स्वेच्छा से इस सत्यापन/ब्रांडिंग प्रक्रिया के लिए अपना आवश्यक विवरण (CSC ID, नाम, मोबाइल, पता, GPS व फोटो) प्रदान करने की सहमति देता/देती हूँ। यह जानकारी केवल निर्धारित सेवा व निगरानी के उद्देश्य से उपयोग होगी, सुरक्षित रखी जाएगी और उद्देश्य पूरा होने पर हटा दी जाएगी।<br>
-                            <span class="text-gray-600">I voluntarily consent to provide my required details for this verification/branding purpose only. To withdraw consent, correct, or erase your data, please contact the designated CSC State Team / Grievance Officer.</span>
+                            <strong>सहमति एवं गोपनीयता सूचना:</strong> मैं स्वेच्छा से इस सत्यापन/ब्रांडिंग प्रक्रिया के लिए अपना आवश्यक विवरण (CSC ID, नाम, मोबाइल, पता, GPS व फोटो) प्रदान करने की सहमति देता/देती हूँ। यह जानकारी केवल निर्धारित सेवा व निगरानी के उद्देश्य से उपयोग होगी, सुरक्षित रखी जाएगी और उद्देश्य पूरा होने पर हटा दी जाएगी।<br>
+                            <span class="text-gray-600">I voluntarily consent to provide my required details for this verification/branding purpose only. To withdraw consent, correct, or erase your data, please contact the designated State Operations Team / Grievance Officer.</span>
                         </span>
                     </label>
                 </div>
@@ -631,7 +631,8 @@
 
                 const photoContainer = document.getElementById('existingPhotoContainer');
                 if (res.photoLink) {
-                    photoContainer.innerHTML = `Pichhli Rejected Photo: <a href="${res.photoLink}" target="_blank" class="text-blue-600 underline font-semibold">View Photo</a>`;
+                    const safeP = String(res.photoLink).replace(/'/g, "\\'");
+                    photoContainer.innerHTML = `Pichhli Rejected Photo: <button type="button" onclick="openVleProxyPhoto('${safeP}')" class="text-blue-600 underline font-semibold bg-transparent border-0 p-0 cursor-pointer">View Photo</button>`;
                 } else {
                     photoContainer.innerHTML = "";
                 }
@@ -819,6 +820,26 @@
             });
         }
 
+        async function openVleProxyPhoto(photoUrl) {
+            const m = String(photoUrl || '').match(/\/d\/([A-Za-z0-9_-]+)/) || String(photoUrl || '').match(/[?&]id=([A-Za-z0-9_-]+)/);
+            const fileId = m ? m[1] : '';
+            if (!fileId) { window.open(photoUrl, '_blank'); return; }
+            const win = window.open('', '_blank');
+            if (!win) { alert('Please allow popups to view photo.'); return; }
+            win.document.write('<p style="font-family:sans-serif;padding:24px;">Loading photo...</p>');
+            try {
+                const r = await fetch(`${WEB_APP_URL}?action=getPhoto&id=${encodeURIComponent(fileId)}`);
+                const res = await r.json();
+                if (res && res.success && res.dataUrl) {
+                    win.document.open();
+                    win.document.write(`<!DOCTYPE html><html><head><title>Branding Photo</title></head><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${res.dataUrl}" style="max-width:100%;max-height:100vh;object-fit:contain;"></body></html>`);
+                    win.document.close();
+                    return;
+                }
+            } catch (e) {}
+            win.location.href = photoUrl;
+        }
+
         async function searchData() {
             const cscId = document.getElementById('cscIdInput').value.trim();
             const loading = document.getElementById('loading');
@@ -863,7 +884,8 @@
                             tr.className = index % 2 === 0 ? "bg-white" : "bg-gray-50";
                             
                             let mapLinkHtml = rec.latLong ? `<a href="https://maps.google.com/?q=${rec.lat},${rec.lon}" target="_blank" class="text-blue-600 underline font-medium">📍 View Map</a>` : "-";
-                            let photoLinkHtml = rec.photoLink ? `<a href="${rec.photoLink}" target="_blank" class="text-indigo-600 underline font-medium">📷 View Photo</a>` : "-";
+                            const safePhotoUrl = rec.photoLink ? String(rec.photoLink).replace(/'/g, "\\'") : "";
+                            let photoLinkHtml = rec.photoLink ? `<button type="button" onclick="openVleProxyPhoto('${safePhotoUrl}')" class="text-indigo-600 underline font-medium bg-transparent border-0 p-0 cursor-pointer">📷 View Photo</button>` : "-";
                             
                             let statusClass = "px-2 py-1 rounded text-xs font-bold ";
                             const rem = (rec.remark || "").toUpperCase();
