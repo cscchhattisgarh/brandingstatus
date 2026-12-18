@@ -1185,38 +1185,107 @@
             }
         }
 
-        function getDirectDriveUrl(url) {
+        const proxyPhotoCache = {};
+        const proxyPhotoInflight = {};
+
+        function extractDriveFileId(url) {
             if (!url) return '';
-            let fileId = '';
             if (url.includes('/d/')) {
                 let parts = url.split('/d/');
-                if (parts[1]) fileId = parts[1].split('/')[0];
-            } else if (url.includes('id=')) {
-                let match = url.match(/id=([a-zA-Z0-9_-]+)/);
-                if (match) fileId = match[1];
+                if (parts[1]) return parts[1].split('/')[0].split('?')[0];
             }
-            if (fileId) return `https://lh3.googleusercontent.com/d/${fileId}`;
-            return url;
+            if (url.includes('id=')) {
+                let match = url.match(/id=([a-zA-Z0-9_-]+)/);
+                if (match) return match[1];
+            }
+            return '';
+        }
+
+        function fetchProxyPhotoDataUrl(fileId) {
+            if (!fileId) return Promise.resolve('');
+            if (proxyPhotoCache[fileId]) return Promise.resolve(proxyPhotoCache[fileId]);
+            if (proxyPhotoInflight[fileId]) return proxyPhotoInflight[fileId];
+
+            proxyPhotoInflight[fileId] = fetch(`${API_URL}?action=getPhoto&id=${encodeURIComponent(fileId)}`)
+                .then(r => r.json())
+                .then(res => {
+                    delete proxyPhotoInflight[fileId];
+                    if (res && res.success && res.dataUrl) {
+                        proxyPhotoCache[fileId] = res.dataUrl;
+                        return res.dataUrl;
+                    }
+                    return '';
+                })
+                .catch(() => {
+                    delete proxyPhotoInflight[fileId];
+                    return '';
+                });
+            return proxyPhotoInflight[fileId];
+        }
+
+        function hydrateProxyImages() {
+            document.querySelectorAll('img[data-proxy-id]').forEach(img => {
+                const fileId = img.getAttribute('data-proxy-id');
+                if (!fileId || img.dataset.loaded === '1') return;
+                img.dataset.loaded = '1';
+                fetchProxyPhotoDataUrl(fileId).then(dataUrl => {
+                    if (dataUrl) img.src = dataUrl;
+                });
+            });
+        }
+
+        async function openProxyFullTab(fileId, fallbackUrl) {
+            const win = window.open('', '_blank');
+            if (!win) { alert('Please allow popups to open full photo.'); return; }
+            win.document.write('<p style="font-family:sans-serif;padding:24px;">Loading photo securely...</p>');
+            const dataUrl = await fetchProxyPhotoDataUrl(fileId);
+            if (dataUrl) {
+                win.document.open();
+                win.document.write(`<!DOCTYPE html><html><head><title>Branding Photo</title></head><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${dataUrl}" style="max-width:100%;max-height:100vh;object-fit:contain;"></body></html>`);
+                win.document.close();
+            } else if (fallbackUrl) {
+                win.location.href = fallbackUrl;
+            } else {
+                win.close();
+            }
         }
 
         function renderThumbnailHtml(photoLink) {
             if (!photoLink) return '<span class="text-gray-400 text-xs">No Photo</span>';
-            let directUrl = getDirectDriveUrl(photoLink);
+            let fileId = extractDriveFileId(photoLink);
+            const safeAttr = escapePendingRemark(photoLink);
+            if (!fileId) {
+                return `
+                    <div class="flex flex-col items-center gap-1">
+                        <img src="${safeAttr}" alt="Branding" class="w-14 h-14 object-cover rounded shadow cursor-pointer hover:opacity-80 transition border border-gray-300" onclick="openImageModal('${safeAttr}')" title="Click to preview">
+                        <a href="${safeAttr}" target="_blank" class="text-blue-600 hover:underline text-[10px] font-semibold">🔗 Open Full</a>
+                    </div>
+                `;
+            }
+            const placeholderSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Crect width='56' height='56' fill='%23e2e8f0'/%3E%3Ctext x='50%25' y='54%25' font-size='10' text-anchor='middle' fill='%2364748b' font-family='sans-serif'%3ELoading%3C/text%3E%3C/svg%3E";
             return `
                 <div class="flex flex-col items-center gap-1">
-                    <img src="${directUrl}" alt="Branding" class="w-14 h-14 object-cover rounded shadow cursor-pointer hover:opacity-80 transition border border-gray-300" onclick="openImageModal('${directUrl}')" title="Click to preview">
-                    <a href="${photoLink}" target="_blank" class="text-blue-600 hover:underline text-[10px] font-semibold">🔗 Open Full</a>
+                    <img src="${placeholderSvg}" data-proxy-id="${fileId}" alt="Branding" class="w-14 h-14 object-cover rounded shadow cursor-pointer hover:opacity-80 transition border border-gray-300" onclick="openImageModal('${safeAttr}')" title="Click to preview">
+                    <button type="button" onclick="openProxyFullTab('${fileId}', '${safeAttr}')" class="text-blue-600 hover:underline text-[10px] font-semibold bg-transparent border-0 p-0 cursor-pointer">🔗 Open Full</button>
                 </div>
             `;
         }
 
-        function openImageModal(imgUrl) {
+        async function openImageModal(imgUrl) {
             let modal = document.getElementById('image-modal');
             let imgTag = document.getElementById('modal-img-tag');
             imgTag.classList.remove('zoomed'); 
             imgTag.style.transformOrigin = 'center center';
-            imgTag.src = getDirectDriveUrl(imgUrl);
-            modal.classList.remove('hidden');
+            const fileId = extractDriveFileId(imgUrl);
+            if (fileId) {
+                imgTag.src = proxyPhotoCache[fileId] || '';
+                modal.classList.remove('hidden');
+                const dataUrl = await fetchProxyPhotoDataUrl(fileId);
+                if (dataUrl) imgTag.src = dataUrl;
+            } else {
+                imgTag.src = imgUrl;
+                modal.classList.remove('hidden');
+            }
         }
 
         function closeImageModal() {
@@ -1491,6 +1560,7 @@
 
             document.getElementById('prev-btn').disabled = currentPage === 1;
             document.getElementById('next-btn').disabled = currentPage >= totalPages;
+            hydrateProxyImages();
         }
 
         function updatePageJumpDropdown(curr, total) {
@@ -1639,6 +1709,7 @@
             `).join('');
 
             document.getElementById('select-all-checkbox').checked = false;
+            hydrateProxyImages();
         }
 
         function renderMiniMap() {
