@@ -50,16 +50,16 @@
     <div class="max-w-7xl mx-auto px-4 mt-4">
         <div class="flex border-b border-gray-200 bg-white rounded-t-xl shadow-sm px-4 pt-2 gap-2 sm:gap-4 flex-wrap overflow-x-auto">
             <button onclick="switchTab('qc')" id="tab-qc-btn" class="pb-3 px-3 font-bold text-blue-600 border-b-2 border-blue-600 transition text-sm whitespace-nowrap">
-                📷 1. Photo QC & Approval
+                📷 1. Branding Photo QC & Approval
             </button>
             <button onclick="switchTab('route')" id="tab-route-btn" class="pb-3 px-3 font-semibold text-gray-500 hover:text-gray-800 transition text-sm whitespace-nowrap">
-                🗺 2. Smart Route Planner
+                🗺 2. Route Planner for PV
             </button>
             <button onclick="switchTab('pending')" id="tab-pending-btn" class="pb-3 px-3 font-semibold text-gray-500 hover:text-gray-800 transition text-sm whitespace-nowrap">
-                ⏳ 3. Pending Upload VLEs
+                ⏳ 3. VLEs List of Branding Not Uploaded 
             </button>
             <button onclick="switchTab('summary')" id="tab-summary-btn" class="pb-3 px-3 font-semibold text-gray-500 hover:text-gray-800 transition text-sm whitespace-nowrap">
-                📊 4. Summary Dashboard
+                📊 4. Summary Dashboard for Branding & QC
             </button>
         </div>
     </div>
@@ -436,23 +436,23 @@
             <!-- Summary Cards Grid (5 Cards) -->
             <div id="summary-cards-container" class="grid grid-cols-1 sm:grid-cols-5 gap-4">
                 <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-blue-500">
-                    <p class="text-[11px] font-bold text-gray-500 uppercase">Total Records</p>
+                    <p class="text-[11px] font-bold text-gray-500 uppercase">Total Blocked ID for PV</p>
                     <h3 id="sum-total" class="text-xl font-bold text-gray-800 mt-1">0</h3>
                 </div>
                 <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-green-500">
-                    <p class="text-[11px] font-bold text-gray-500 uppercase">Approved</p>
+                    <p class="text-[11px] font-bold text-gray-500 uppercase">Branding Approved</p>
                     <h3 id="sum-approved" class="text-xl font-bold text-green-600 mt-1">0</h3>
                 </div>
                 <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-emerald-500">
-                    <p class="text-[11px] font-bold text-gray-500 uppercase">PV Done (Master)</p>
+                    <p class="text-[11px] font-bold text-gray-500 uppercase">PV Done</p>
                     <h3 id="sum-pvdone" class="text-xl font-bold text-emerald-600 mt-1">0</h3>
                 </div>
                 <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-amber-500">
-                    <p class="text-[11px] font-bold text-gray-500 uppercase">Pending QC</p>
+                    <p class="text-[11px] font-bold text-gray-500 uppercase">Uploaded but Pending for QC </p>
                     <h3 id="sum-pending" class="text-xl font-bold text-amber-600 mt-1">0</h3>
                 </div>
                 <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-red-500">
-                    <p class="text-[11px] font-bold text-gray-500 uppercase">Rejected</p>
+                    <p class="text-[11px] font-bold text-gray-500 uppercase">Branding Rejected</p>
                     <h3 id="sum-rejected" class="text-xl font-bold text-red-600 mt-1">0</h3>
                 </div>
             </div>
