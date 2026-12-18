@@ -36,7 +36,7 @@
     <!-- HEADER -->
     <header class="bg-blue-600 text-white shadow-md">
         <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
-            <h1 class="text-xl font-bold flex items-center gap-2">🏛️ DM Management Portal (CSC Chhattisgarh)</h1>
+            <h1 class="text-xl font-bold flex items-center gap-2">🏛️ DM Management Portal (Chhattisgarh)</h1>
             <div class="flex items-center gap-3">
                 <button onclick="toggleSunlightMode()" id="sunlight-btn" class="bg-amber-500 hover:bg-amber-600 text-black font-bold text-xs px-3 py-1.5 rounded-full shadow transition">
                     ☀️ Sunlight Mode
@@ -356,7 +356,7 @@
                         <button onclick="loadPendingVLEsList()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2.5 rounded-lg shadow transition flex items-center justify-center gap-2 text-sm">
                             🔄 Load Pending List
                         </button>
-                        <button onclick="triggerMasterPVSync()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2.5 rounded-lg shadow transition flex items-center justify-center gap-2 text-sm" title="Sync PV Data to Master Sheet Column G">
+                        <button onclick="triggerMasterPVSync()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2.5 rounded-lg shadow transition flex items-center justify-center gap-2 text-sm" title="Sync PV Data to Master Sheet Column F">
                             🔄 Sync PV Data
                         </button>
                         <button onclick="exportPendingToCSV()" class="bg-slate-700 hover:bg-slate-800 text-white font-semibold px-4 py-2.5 rounded-lg shadow transition text-sm flex items-center gap-1.5">
@@ -369,7 +369,7 @@
             <!-- Search & Priority Filter Bar for Tab 3 -->
             <div id="pending-controls" class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 hidden flex flex-wrap gap-4 items-center justify-between">
                 <div class="w-full sm:w-64">
-                    <input type="text" id="pending-search" onkeyup="filterPendingVLEs()" placeholder="🔍 Search CSC ID or Mobile..." class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none">
+                    <input type="text" id="pending-search" onkeyup="filterPendingVLEs()" placeholder="🔍 Search CSC ID, VLE Name or Block..." class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none">
                 </div>
                 <div class="flex items-center gap-2">
                     <label class="text-sm font-semibold text-gray-600">Priority Filter:</label>
@@ -390,7 +390,6 @@
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortPendingTable('block')">Block ↕</th>
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortPendingTable('cscId')">CSC ID ↕</th>
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortPendingTable('vleName')">VLE Name ↕</th>
-                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortPendingTable('mobileNo')">Mobile No ↕</th>
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortPendingTable('priority')">Priority ↕</th>
                                 <th class="border border-gray-300 px-3 py-3">Remark</th>
                                 <th class="border border-gray-300 px-3 py-3 text-center">Action</th>
@@ -728,7 +727,7 @@
             
             filteredPendingVLEs = allPendingVLEs.filter(v => {
                 let matchDistrict = (district === 'ALL') || (normalizeDistrictName(v.district) === normalizeDistrictName(district));
-                let matchQuery = String(v.cscId || '').toLowerCase().includes(query) || String(v.mobileNo || '').toLowerCase().includes(query) || String(v.vleName || '').toLowerCase().includes(query);
+                let matchQuery = String(v.cscId || '').toLowerCase().includes(query) || String(v.vleName || '').toLowerCase().includes(query) || String(v.block || '').toLowerCase().includes(query);
                 let matchPriority = (priorityFilter === 'ALL') || (String(v.priority || '').trim().toLowerCase() === priorityFilter.trim().toLowerCase());
                 return matchDistrict && matchQuery && matchPriority;
             });
@@ -776,7 +775,7 @@
             if (pendingCurrentPage > totalPages) pendingCurrentPage = totalPages;
 
             if (filteredPendingVLEs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-6 text-center text-gray-500 font-semibold">No pending VLEs found!</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-gray-500 font-semibold">No pending VLEs found!</td></tr>`;
                 document.getElementById('pending-pagination-info').innerText = `Showing 0-0 of 0`;
                 updatePendingPageJumpDropdown(1, 1);
                 return;
@@ -798,7 +797,6 @@
                         <td class="border border-gray-300 px-3 py-3 text-sm text-gray-700">${v.block}</td>
                         <td class="border border-gray-300 px-3 py-3 text-sm font-semibold text-blue-600">${v.cscId}</td>
                         <td class="border border-gray-300 px-3 py-3 text-sm font-bold text-gray-800">${v.vleName}</td>
-                        <td class="border border-gray-300 px-3 py-3 text-sm text-gray-700">${v.mobileNo || 'N/A'}</td>
                         <td class="border border-gray-300 px-3 py-3 text-sm font-semibold text-gray-700">${v.priority || 'N/A'}</td>
                         <td class="border border-gray-300 px-3 py-2.5 min-w-64">
                             ${isEditing ? `
@@ -917,7 +915,7 @@
             }
 
             let csvRows = [];
-            csvRows.push(["S.No", "District", "Block", "CSC ID", "VLE Name", "Mobile No", "Priority"]);
+            csvRows.push(["S.No", "District", "Block", "CSC ID", "VLE Name", "Priority"]);
 
             dataToExport.forEach((v, idx) => {
                 csvRows.push([
@@ -926,7 +924,6 @@
                     v.block || '',
                     v.cscId || '',
                     v.vleName || '',
-                    v.mobileNo || '',
                     v.priority || ''
                 ]);
             });
@@ -1118,7 +1115,6 @@
                     'Block': item.block || '',
                     'CSC ID': item.cscId || '',
                     'VLE Name': item.vleName || '',
-                    'Mobile No': item.mobileNo || '',
                     'Priority Status': item.priority || '',
                     'DM Remark': item.remark || ''
                 }));
