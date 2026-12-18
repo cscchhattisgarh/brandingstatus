@@ -1,595 +1,1745 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Labour eKYC DM Report</title>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: "Segoe UI", Roboto, Arial, sans-serif;
-      margin: 0;
-      padding: 24px 16px;
-      color: #1e293b;
-      background: #f1f5f9;
-    }
-    .container {
-      max-width: 1260px;
-      margin: 0 auto;
-    }
-    .header-banner {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-      color: #fff;
-      padding: 22px 26px;
-      border-radius: 12px 12px 0 0;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
-    }
-    .header-banner h2 {
-      margin: 0;
-      font-size: 21px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-    }
-    .header-sub {
-      margin-top: 4px;
-      font-size: 13px;
-      color: #cbd5e1;
-    }
-    .total-pill {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #fff;
-    }
-    .card {
-      background: #fff;
-      border-radius: 0 0 12px 12px;
-      padding: 22px 24px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      gap: 14px;
-      padding: 14px 16px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      margin-bottom: 16px;
-    }
-    .filter-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      min-width: 190px;
-    }
-    label {
-      font-weight: 600;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #475569;
-    }
-    select {
-      padding: 9px 12px;
-      font-size: 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      background: #fff;
-      color: #0f172a;
-      outline: none;
-    }
-    select:focus {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-    .actions-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-left: auto;
-    }
-    button {
-      padding: 9px 16px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
-      border-radius: 7px;
-      color: #fff;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-    button:hover:not(:disabled) { transform: translateY(-1px); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-refresh { background: #2563eb; }
-    .btn-export { background: #059669; }
-    #statusMsg { margin-bottom: 10px; font-weight: 600; min-height: 20px; font-size: 14px; }
-    #statusMsg.error { color: #dc2626; }
-    #statusMsg.success { color: #059669; }
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: #fff;
-    }
-    th, td {
-      padding: 11px 12px;
-      text-align: left;
-      font-size: 13.5px;
-      border: 1px solid #cbd5e1;
-    }
-    th {
-      background: #e2e8f0;
-      color: #0f172a;
-      font-weight: 700;
-      text-transform: uppercase;
-      font-size: 12px;
-      letter-spacing: 0.4px;
-      white-space: nowrap;
-      border-bottom: 2px solid #94a3b8;
-    }
-    tbody tr:hover td { background: #f8fafc; }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .badge-done { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-    .badge-reg { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
-    .badge-notreg { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
-    .badge-req { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
-    .badge-blank { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-    .empty-row { text-align: center; color: #64748b; padding: 28px; font-size: 14px; }
-    .pager {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid #e2e8f0;
-      font-size: 14px;
-      color: #475569;
-    }
-    .pager-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn-page {
-      background: #334155;
-      padding: 7px 12px;
-      font-size: 13px;
-    }
-    .page-input {
-      width: 64px;
-      padding: 6px 8px;
-      font-size: 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      text-align: center;
-    }
-    .btn-go {
-      background: #2563eb;
-      padding: 7px 13px;
-      font-size: 13px;
-    }
-    #loadingPopup {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      backdrop-filter: blur(2px);
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-    }
-    .popup-card {
-      background: #fff;
-      padding: 26px 36px;
-      border-radius: 12px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      font-weight: 700;
-      font-size: 15px;
-      color: #0f172a;
-    }
-    .spinner {
-      width: 38px;
-      height: 38px;
-      border: 4px solid #e2e8f0;
-      border-top-color: #2563eb;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @media (max-width: 700px) {
-      .actions-group { margin-left: 0; width: 100%; }
-      .filter-group { width: 100%; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DM Portal - QC, Smart Route Planner & Summary Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body.sunlight-mode { background-color: #ffffff !important; color: #000000 !important; }
+        body.sunlight-mode header { background-color: #000000 !important; }
+        body.sunlight-mode .bg-white { background-color: #ffffe0 !important; border: 2px solid #000000 !important; }
+        body.sunlight-mode table th { background-color: #000000 !important; color: #ffffff !important; }
+        body.sunlight-mode table td { color: #000000 !important; font-weight: 600; }
+        #modal-img-tag {
+            transition: transform 0.25s ease;
+            transform: scale(1);
+            cursor: zoom-in;
+            transform-origin: center center;
+        }
+        #modal-img-tag.zoomed {
+            transform: scale(2.5);
+            cursor: zoom-out;
+        }
+    </style>
 </head>
-<body>
-  <div class="container">
-    <div class="header-banner">
-      <div>
-        <h2>Labour eKYC Training & Whitelisting Report</h2>
-        <div class="header-sub">District Manager Portal • State Operations Office Chhattisgarh</div>
-      </div>
-      <div class="total-pill" id="totalBadge">Total Records: 0</div>
+<body class="bg-gray-50 min-h-screen font-sans">
+    <!-- GLOBAL FULL-SCREEN LOADING OVERLAY -->
+    <div id="global-loader" class="fixed inset-0 bg-black bg-opacity-60 z-[9999] flex flex-col items-center justify-center hidden">
+        <div class="bg-white px-8 py-6 rounded-2xl shadow-2xl flex flex-col items-center space-y-4 border border-gray-100 animate-pulse">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent"></div>
+            <p id="global-loader-text" class="text-gray-800 font-bold text-base tracking-wide">Please wait, processing your request...</p>
+        </div>
     </div>
 
-    <div class="card">
-      <div class="toolbar">
-        <div class="filter-group">
-          <label for="districtSelect">District</label>
-          <select id="districtSelect" onchange="onFilterChange()">
-            <option value="">All Districts</option>
-          </select>
+    <!-- HEADER -->
+    <header class="bg-blue-600 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
+            <h1 class="text-xl font-bold flex items-center gap-2">🏛️ DM Management Portal (Chhattisgarh)</h1>
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSunlightMode()" id="sunlight-btn" class="bg-amber-500 hover:bg-amber-600 text-black font-bold text-xs px-3 py-1.5 rounded-full shadow transition">
+                    ☀️ Sunlight Mode
+                </button>
+                <span id="total-badge" class="bg-blue-700 text-xs px-3 py-1.5 rounded-full font-semibold">Ready</span>
+            </div>
         </div>
+    </header>
 
-        <div class="filter-group">
-          <label for="statusSelect">Status</label>
-          <select id="statusSelect" onchange="onFilterChange()">
-            <option value="all">All Status</option>
-            <option value="whitelisted">Whitelisted</option>
-            <option value="registered">Registered</option>
-            <option value="not_registered">Not Registered</option>
-            <option value="requested">Requested</option>
-            <option value="blank">Blank</option>
-          </select>
+    <!-- NAVIGATION TABS -->
+    <div class="max-w-7xl mx-auto px-4 mt-4">
+        <div class="flex border-b border-gray-200 bg-white rounded-t-xl shadow-sm px-4 pt-2 gap-2 sm:gap-4 flex-wrap overflow-x-auto">
+            <button onclick="switchTab('qc')" id="tab-qc-btn" class="pb-3 px-3 font-bold text-blue-600 border-b-2 border-blue-600 transition text-sm whitespace-nowrap">
+                📷 1. Photo QC & Approval
+            </button>
+            <button onclick="switchTab('route')" id="tab-route-btn" class="pb-3 px-3 font-semibold text-gray-500 hover:text-gray-800 transition text-sm whitespace-nowrap">
+                🗺 2. Smart Route Planner
+            </button>
+            <button onclick="switchTab('pending')" id="tab-pending-btn" class="pb-3 px-3 font-semibold text-gray-500 hover:text-gray-800 transition text-sm whitespace-nowrap">
+                ⏳ 3. Pending Upload VLEs
+            </button>
+            <button onclick="switchTab('summary')" id="tab-summary-btn" class="pb-3 px-3 font-semibold text-gray-500 hover:text-gray-800 transition text-sm whitespace-nowrap">
+                📊 4. Summary Dashboard
+            </button>
         </div>
-
-        <div class="actions-group">
-          <button id="refreshBtn" class="btn-refresh" onclick="loadData()">↻ Refresh</button>
-          <button id="exportBtn" class="btn-export" onclick="exportToExcel()">⬇ Export to Excel</button>
-        </div>
-      </div>
-
-      <div id="statusMsg"></div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 60px;">S.No.</th>
-              <th>District</th>
-              <th>Block</th>
-              <th>GP / Ward</th>
-              <th>CSC ID</th>
-              <th>VLE Name</th>
-              <th>Mobile No</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="tableBody">
-            <tr><td colspan="8" class="empty-row">Loading...</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="pager">
-        <div id="rangeInfo">Showing 0–0 of 0</div>
-        <div class="pager-controls">
-          <button id="firstBtn" class="btn-page" onclick="goToPage(1)" disabled>⏮ First</button>
-          <button id="prevBtn" class="btn-page" onclick="goToPage(currentPage - 1)" disabled>◀ Prev</button>
-          <span>Page</span>
-          <input type="number" id="pageInput" class="page-input" min="1" value="1" onkeydown="if (event.key === 'Enter') { event.preventDefault(); jumpToInputPage(); }" />
-          <span id="totalPagesText">of 1</span>
-          <button id="goBtn" class="btn-go" onclick="jumpToInputPage()">Go</button>
-          <button id="nextBtn" class="btn-page" onclick="goToPage(currentPage + 1)" disabled>Next ▶</button>
-          <button id="lastBtn" class="btn-page" onclick="goToPage(totalPages)" disabled>Last ⏭</button>
-        </div>
-      </div>
     </div>
-  </div>
 
-  <div id="loadingPopup">
-    <div class="popup-card">
-      <div class="spinner"></div>
-      <div id="loadingText">Loading....Please Wait</div>
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        
+        <!-- TAB 1: PHOTO QC & APPROVAL -->
+        <div id="section-qc" class="space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm space-y-4 border border-gray-200">
+                <h2 class="text-lg font-bold text-gray-800">VLE's Branding Photo (QC)</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Select District:</label>
+                        <select id="qc-district-select" onchange="onQcDistrictChange()" class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white">
+                            <option value="ALL">🌐 All Districts</option>
+                            <option value="BALOD">BALOD</option>
+                            <option value="BALODA BAZAR">BALODA BAZAR</option>
+                            <option value="BALRAMPUR">BALRAMPUR</option>
+                            <option value="BASTAR">BASTAR</option>
+                            <option value="BEMETARA">BEMETARA</option>
+                            <option value="BIJAPUR">BIJAPUR</option>
+                            <option value="BILASPUR">BILASPUR</option>
+                            <option value="DANTEWADA">DANTEWADA</option>
+                            <option value="DHAMTARI">DHAMTARI</option>
+                            <option value="DURG">DURG</option>
+                            <option value="GARIYABAND">GARIYABAND</option>
+                            <option value="GAURELA-PENDRA-MARWAHI">GAURELA-PENDRA-MARWAHI</option>
+                            <option value="JANJGIR-CHAMPA">JANJGIR-CHAMPA</option>
+                            <option value="JASHPUR">JASHPUR</option>
+                            <option value="KABIRDHAM">KABIRDHAM</option>
+                            <option value="KANKER">KANKER</option>
+                            <option value="KHAIRAGARH-CHHUIKHADAN-GANDAI">KHAIRAGARH-CHHUIKHADAN-GANDAI</option>
+                            <option value="KONDAGAON">KONDAGAON</option>
+                            <option value="KORBA">KORBA</option>
+                            <option value="KOREA">KOREA</option>
+                            <option value="MAHASAMUND">MAHASAMUND</option>
+                            <option value="MANENDRAGARH-CHIRMIRI-BHARATPUR">MANENDRAGARH-CHIRMIRI-BHARATPUR</option>
+                            <option value="MOHLA-MANPUR-AMBAGARH CHOUKI">MOHLA-MANPUR-AMBAGARH CHOUKI</option>
+                            <option value="MUNGELI">MUNGELI</option>
+                            <option value="NARAYANPUR">NARAYANPUR</option>
+                            <option value="RAIGARH">RAIGARH</option>
+                            <option value="RAIPUR">RAIPUR</option>
+                            <option value="RAJNANDGAON">RAJNANDGAON</option>
+                            <option value="SAKTI">SAKTI</option>
+                            <option value="SARANGARH-BILAIGARH">SARANGARH-BILAIGARH</option>
+                            <option value="SUKMA">SUKMA</option>
+                            <option value="SURAJPUR">SURAJPUR</option>
+                            <option value="SURGUJA">SURGUJA</option>
+                        </select>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="loadPendingQC()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2.5 rounded-lg shadow transition flex items-center justify-center gap-2 text-sm">
+                            🔄 View & Verify
+                        </button>
+                        <button onclick="triggerPVSync()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2.5 rounded-lg shadow transition flex items-center justify-center gap-2 text-sm" title="Sync PV Data from PV Done Sheet">
+                            🔄 Sync PV Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="qc-controls" class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 hidden flex flex-wrap gap-4 items-center justify-between">
+                <div class="w-full sm:w-64">
+                    <input type="text" id="qc-search" onkeyup="filterQCData()" placeholder="🔍 Search CSC ID or Mobile..." class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none">
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2">
+                        <label class="text-sm font-semibold text-gray-600">QC Status:</label>
+                        <select id="qc-status-filter" onchange="filterQCData()" class="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white">
+                            <option value="ALL">All</option>
+                            <option value="PV Done">PV Done</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Rejected">Rejected</option>
+                            <option value="Pending">Pending</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-sm font-semibold text-gray-600">Priority:</label>
+                        <select id="qc-priority-filter" onchange="filterQCData()" class="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white">
+                            <option value="ALL">All Priorities</option>
+                        </select>
+                    </div>
+                    <button onclick="exportQCTableToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg shadow transition text-sm flex items-center gap-1.5">
+                        📊 Export to Excel
+                    </button>
+                </div>
+            </div>
+
+            <div id="qc-content-container" class="bg-white rounded-xl shadow-sm border border-gray-300 overflow-hidden hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse border border-gray-300">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-700 uppercase text-xs tracking-wider border-b border-gray-300 select-none">
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortQcTable('srNo')"># ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortQcTable('district')">District ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortQcTable('block')">Block ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortQcTable('cscId')">CSC ID ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortQcTable('vleName')">VLE Name & Mobile ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortQcTable('location')">Location ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 text-center">Branding Photo</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortQcTable('uploadTimestamp')">Upload Date & Time ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortQcTable('priority')">Priority ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortQcTable('qcStatus')">Current Status ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="qc-table-body" class="divide-y divide-gray-300"></tbody>
+                    </table>
+                </div>
+                <div class="p-4 bg-gray-50 border-t border-gray-300 flex flex-wrap justify-between items-center gap-3">
+                    <span id="pagination-info" class="text-sm text-gray-600 font-medium">Showing 0-0 of 0</span>
+                    <div class="flex items-center gap-3">
+                        <button onclick="changePage(-1)" id="prev-btn" class="px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-sm font-semibold hover:bg-gray-100">Previous</button>
+                        <div class="flex items-center gap-1 text-sm font-semibold">
+                            <span>Page</span>
+                            <select id="page-jump-select" onchange="jumpToPage(this.value)" class="px-2 py-1 border border-gray-300 rounded bg-white text-sm"></select>
+                            <span id="total-pages-label">of 1</span>
+                        </div>
+                        <button onclick="changePage(1)" id="next-btn" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700">Next</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: SMART ROUTE PLANNER -->
+        <div id="section-route" class="space-y-6 hidden">
+            <div class="bg-white p-6 rounded-xl shadow-sm space-y-4 border border-gray-200">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Select District:</label>
+                        <select id="district-select" onchange="onDistrictChangeForRoute()" class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white">
+                            <option value="">-- Select District --</option>
+                            <option value="BALOD">BALOD</option>
+                            <option value="BALODA BAZAR">BALODA BAZAR</option>
+                            <option value="BALRAMPUR">BALRAMPUR</option>
+                            <option value="BASTAR">BASTAR</option>
+                            <option value="BEMETARA">BEMETARA</option>
+                            <option value="BIJAPUR">BIJAPUR</option>
+                            <option value="BILASPUR">BILASPUR</option>
+                            <option value="DANTEWADA">DANTEWADA</option>
+                            <option value="DHAMTARI">DHAMTARI</option>
+                            <option value="DURG">DURG</option>
+                            <option value="GARIYABAND">GARIYABAND</option>
+                            <option value="GAURELA-PENDRA-MARWAHI">GAURELA-PENDRA-MARWAHI</option>
+                            <option value="JANJGIR-CHAMPA">JANJGIR-CHAMPA</option>
+                            <option value="JASHPUR">JASHPUR</option>
+                            <option value="KABIRDHAM">KABIRDHAM</option>
+                            <option value="KANKER">KANKER</option>
+                            <option value="KHAIRAGARH-CHHUIKHADAN-GANDAI">KHAIRAGARH-CHHUIKHADAN-GANDAI</option>
+                            <option value="KONDAGAON">KONDAGAON</option>
+                            <option value="KORBA">KORBA</option>
+                            <option value="KOREA">KOREA</option>
+                            <option value="MAHASAMUND">MAHASAMUND</option>
+                            <option value="MANENDRAGARH-CHIRMIRI-BHARATPUR">MANENDRAGARH-CHIRMIRI-BHARATPUR</option>
+                            <option value="MOHLA-MANPUR-AMBAGARH CHOUKI">MOHLA-MANPUR-AMBAGARH CHOUKI</option>
+                            <option value="MUNGELI">MUNGELI</option>
+                            <option value="NARAYANPUR">NARAYANPUR</option>
+                            <option value="RAIGARH">RAIGARH</option>
+                            <option value="RAIPUR">RAIPUR</option>
+                            <option value="RAJNANDGAON">RAJNANDGAON</option>
+                            <option value="SAKTI">SAKTI</option>
+                            <option value="SARANGARH-BILAIGARH">SARANGARH-BILAIGARH</option>
+                            <option value="SUKMA">SUKMA</option>
+                            <option value="SURAJPUR">SURAJPUR</option>
+                            <option value="SURGUJA">SURGUJA</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Filter by Block:</label>
+                        <select id="route-block-filter" onchange="renderRouteTable()" class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white">
+                            <option value="ALL">🌐 All Blocks</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Select Starting Point:</label>
+                        <select id="start-type" onchange="toggleStartInput()" class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white">
+                            <option value="gps">📍 Use My Current GPS Location</option>
+                            <option value="manual">✍ Enter Manual Lat, Long</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="manual-box" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <input type="text" id="manual-lat" placeholder="Latitude (e.g., 20.735)" class="px-4 py-2 border border-gray-300 rounded-lg">
+                    <input type="text" id="manual-lon" placeholder="Longitude (e.g., 81.318)" class="px-4 py-2 border border-gray-300 rounded-lg">
+                </div>
+
+                <div class="flex justify-end pt-2">
+                    <button onclick="loadNearestCenters()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2.5 rounded-lg shadow transition">
+                        Load All Approved Unverified Centers
+                    </button>
+                </div>
+            </div>
+
+            <div id="welcome-msg" class="bg-white p-8 rounded-xl text-center text-gray-500 shadow-sm border border-gray-200">
+                <p class="text-lg font-medium text-gray-700">👋 Welcome!</p>
+                <p class="text-sm text-gray-500 mt-1">Select your <b>District</b> and starting point from the dropdowns above, then click the button to load centers.</p>
+            </div>
+
+            <div id="content-container" class="hidden space-y-6">
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex flex-col lg:flex-row justify-between items-center gap-4">
+                    <div>
+                        <h2 id="list-title" class="text-lg font-bold text-gray-800">Smart Sequential Route List</h2>
+                        <p class="text-xs text-gray-500">Nearest Neighbor chaining algorithm dwara optimized route.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportRouteTableToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg shadow transition text-sm flex items-center gap-1.5">
+                            📊 Export Route to Excel
+                        </button>
+                        <button onclick="openGoogleMapsRouteOverall()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg shadow transition text-sm">
+                            🗺 Route Map for Nearest 15 from District
+                        </button>
+                        <button onclick="openGoogleMapsRouteSelected()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-lg shadow transition text-sm">
+                            🗺 Route Map for Selected/Blockwise Centers
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+                    <h3 class="text-sm font-bold text-gray-700 mb-2">📍 Live Route Preview Map</h3>
+                    <div id="mini-map" class="w-full h-72 rounded-lg z-10"></div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-300 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse border border-gray-300">
+                            <thead>
+                                <tr class="bg-gray-100 text-gray-700 uppercase text-xs tracking-wider border-b border-gray-300">
+                                    <th class="border border-gray-300 px-3 py-3 text-center">
+                                        <input type="checkbox" id="select-all-checkbox" onclick="toggleSelectAllRoute(this)" class="w-4 h-4 cursor-pointer" checked title="Select/Deselect All">
+                                    </th>
+                                    <th class="border border-gray-300 px-4 py-3">#</th>
+                                    <th class="border border-gray-300 px-4 py-3">Block</th>
+                                    <th class="border border-gray-300 px-4 py-3">CSC ID</th>
+                                    <th class="border border-gray-300 px-4 py-3">VLE Name</th>
+                                    <th class="border border-gray-300 px-4 py-3">Mobile & Direct Connect</th>
+                                    <th class="border border-gray-300 px-4 py-3">Leg Distance</th>
+                                    <th class="border border-gray-300 px-4 py-3">Location & Address</th>
+                                    <th class="border border-gray-300 px-4 py-3">Branding Photo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body" class="divide-y divide-gray-300"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: PENDING BRANDING UPLOAD VLES -->
+        <div id="section-pending" class="space-y-6 hidden">
+            <div class="bg-white p-6 rounded-xl shadow-sm space-y-4 border border-gray-200">
+                <h2 class="text-lg font-bold text-gray-800">⏳ VLEs Pending for Branding Photo Upload</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Select District:</label>
+                        <select id="pending-district-select" class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white" onchange="filterPendingVLEs()">
+                            <option value="ALL">🌐 All Districts</option>
+                            <option value="BALOD">BALOD</option>
+                            <option value="BALODA BAZAR">BALODA BAZAR</option>
+                            <option value="BALRAMPUR">BALRAMPUR</option>
+                            <option value="BASTAR">BASTAR</option>
+                            <option value="BEMETARA">BEMETARA</option>
+                            <option value="BIJAPUR">BIJAPUR</option>
+                            <option value="BILASPUR">BILASPUR</option>
+                            <option value="DANTEWADA">DANTEWADA</option>
+                            <option value="DHAMTARI">DHAMTARI</option>
+                            <option value="DURG">DURG</option>
+                            <option value="GARIYABAND">GARIYABAND</option>
+                            <option value="GAURELA-PENDRA-MARWAHI">GAURELA-PENDRA-MARWAHI</option>
+                            <option value="JANJGIR-CHAMPA">JANJGIR-CHAMPA</option>
+                            <option value="JASHPUR">JASHPUR</option>
+                            <option value="KABIRDHAM">KABIRDHAM</option>
+                            <option value="KANKER">KANKER</option>
+                            <option value="KHAIRAGARH-CHHUIKHADAN-GANDAI">KHAIRAGARH-CHHUIKHADAN-GANDAI</option>
+                            <option value="KONDAGAON">KONDAGAON</option>
+                            <option value="KORBA">KORBA</option>
+                            <option value="KOREA">KOREA</option>
+                            <option value="MAHASAMUND">MAHASAMUND</option>
+                            <option value="MANENDRAGARH-CHIRMIRI-BHARATPUR">MANENDRAGARH-CHIRMIRI-BHARATPUR</option>
+                            <option value="MOHLA-MANPUR-AMBAGARH CHOUKI">MOHLA-MANPUR-AMBAGARH CHOUKI</option>
+                            <option value="MUNGELI">MUNGELI</option>
+                            <option value="NARAYANPUR">NARAYANPUR</option>
+                            <option value="RAIGARH">RAIGARH</option>
+                            <option value="RAIPUR">RAIPUR</option>
+                            <option value="RAJNANDGAON">RAJNANDGAON</option>
+                            <option value="SAKTI">SAKTI</option>
+                            <option value="SARANGARH-BILAIGARH">SARANGARH-BILAIGARH</option>
+                            <option value="SUKMA">SUKMA</option>
+                            <option value="SURAJPUR">SURAJPUR</option>
+                            <option value="SURGUJA">SURGUJA</option>
+                        </select>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="loadPendingVLEsList()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2.5 rounded-lg shadow transition flex items-center justify-center gap-2 text-sm">
+                            🔄 Load Pending List
+                        </button>
+                        <button onclick="triggerMasterPVSync()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2.5 rounded-lg shadow transition flex items-center justify-center gap-2 text-sm" title="Sync PV Data to Master Sheet Column F">
+                            🔄 Sync PV Data
+                        </button>
+                        <button onclick="exportPendingToCSV()" class="bg-slate-700 hover:bg-slate-800 text-white font-semibold px-4 py-2.5 rounded-lg shadow transition text-sm flex items-center gap-1.5">
+                            📊 Export CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search & Priority Filter Bar for Tab 3 -->
+            <div id="pending-controls" class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 hidden flex flex-wrap gap-4 items-center justify-between">
+                <div class="w-full sm:w-64">
+                    <input type="text" id="pending-search" onkeyup="filterPendingVLEs()" placeholder="🔍 Search CSC ID, VLE Name or Block..." class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none">
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="text-sm font-semibold text-gray-600">Priority Filter:</label>
+                    <select id="pending-priority-filter" onchange="filterPendingVLEs()" class="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white">
+                        <option value="ALL">All Priorities</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Pending Table Container -->
+            <div id="pending-content-container" class="bg-white rounded-xl shadow-sm border border-gray-300 overflow-hidden hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse border border-gray-300">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-700 uppercase text-xs tracking-wider border-b border-gray-300 select-none">
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortPendingTable('srNo')"># ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortPendingTable('district')">District ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortPendingTable('block')">Block ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortPendingTable('cscId')">CSC ID ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortPendingTable('vleName')">VLE Name ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-200" onclick="sortPendingTable('priority')">Priority ↕</th>
+                                <th class="border border-gray-300 px-3 py-3">Remark</th>
+                                <th class="border border-gray-300 px-3 py-3 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pending-table-body" class="divide-y divide-gray-300"></tbody>
+                    </table>
+                </div>
+                <div class="p-4 bg-gray-50 border-t border-gray-300 flex flex-wrap justify-between items-center gap-3">
+                    <span id="pending-pagination-info" class="text-sm text-gray-600 font-medium">Showing 0-0 of 0</span>
+                    <div class="flex items-center gap-3">
+                        <button onclick="changePendingPage(-1)" id="pending-prev-btn" class="px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-sm font-semibold hover:bg-gray-100">Previous</button>
+                        <div class="flex items-center gap-1 text-sm font-semibold">
+                            <span>Page</span>
+                            <select id="pending-page-jump-select" onchange="jumpToPendingPage(this.value)" class="px-2 py-1 border border-gray-300 rounded bg-white text-sm"></select>
+                            <span id="pending-total-pages-label">of 1</span>
+                        </div>
+                        <button onclick="changePendingPage(1)" id="pending-next-btn" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700">Next</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: SUMMARY DASHBOARD -->
+        <div id="section-summary" class="space-y-6 hidden">
+            <div class="bg-white p-6 rounded-xl shadow-sm space-y-4 border border-gray-200">
+                <h2 class="text-lg font-bold text-gray-800">📈 District-wise Performance & Summary Dashboard</h2>
+                <div class="flex items-center justify-between flex-wrap gap-4">
+                    <p class="text-xs text-gray-500">Master Sheet aur Form Responses ke aadhar par district-wise detailed summary.</p>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="downloadDMRemarkList()" class="bg-purple-600 hover:bg-purple-700 text-white font-medium px-4 py-2.5 rounded-lg shadow transition text-sm flex items-center gap-2">
+                            📥 Download DM Remark List
+                        </button>
+                        <button onclick="exportSummaryToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2.5 rounded-lg shadow transition text-sm flex items-center gap-2">
+                            📊 Export to Excel
+                        </button>
+                        <button onclick="loadSummaryData(true)" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2.5 rounded-lg shadow transition text-sm flex items-center gap-2">
+                            🔄 Refresh Summary Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Cards Grid (5 Cards) -->
+            <div id="summary-cards-container" class="grid grid-cols-1 sm:grid-cols-5 gap-4">
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-blue-500">
+                    <p class="text-[11px] font-bold text-gray-500 uppercase">Total Records</p>
+                    <h3 id="sum-total" class="text-xl font-bold text-gray-800 mt-1">0</h3>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-green-500">
+                    <p class="text-[11px] font-bold text-gray-500 uppercase">Approved</p>
+                    <h3 id="sum-approved" class="text-xl font-bold text-green-600 mt-1">0</h3>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-emerald-500">
+                    <p class="text-[11px] font-bold text-gray-500 uppercase">PV Done (Master)</p>
+                    <h3 id="sum-pvdone" class="text-xl font-bold text-emerald-600 mt-1">0</h3>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-amber-500">
+                    <p class="text-[11px] font-bold text-gray-500 uppercase">Pending QC</p>
+                    <h3 id="sum-pending" class="text-xl font-bold text-amber-600 mt-1">0</h3>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-red-500">
+                    <p class="text-[11px] font-bold text-gray-500 uppercase">Rejected</p>
+                    <h3 id="sum-rejected" class="text-xl font-bold text-red-600 mt-1">0</h3>
+                </div>
+            </div>
+
+            <!-- Detailed District-wise Table with Sorting -->
+            <div id="summary-table-container" class="bg-white rounded-xl shadow-sm border border-gray-300">
+                <div class="p-4 bg-gray-100 border-b border-gray-300 flex justify-between items-center flex-wrap gap-3">
+                    <h3 class="font-bold text-gray-800 text-sm">📋 District-wise Master & Form Summary Report</h3>
+                    <input type="text" id="summary-search" onkeyup="filterSummaryTable()" placeholder="🔍 Search District..." class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none w-60">
+                </div>
+                <div class="max-h-[70vh] overflow-auto rounded-b-xl">
+                    <table class="w-full text-left border-collapse border border-gray-300 text-xs">
+                        <thead class="sticky top-0 z-10">
+                            <tr class="bg-gray-200 text-gray-700 uppercase tracking-wider select-none">
+                                <th rowspan="2" class="border border-gray-300 px-3 py-3 text-center align-middle cursor-pointer hover:bg-gray-300" onclick="sortSummaryTable('srNo')"># ↕</th>
+                                <th rowspan="2" class="border border-gray-300 px-3 py-3 align-middle cursor-pointer hover:bg-gray-300" onclick="sortSummaryTable('district')">District Name ↕</th>
+                                <th colspan="5" class="border border-gray-300 px-3 py-2 text-center bg-blue-100 text-blue-900">PV Target vs PV Done Summary</th>
+                                <th colspan="5" class="border border-gray-300 px-3 py-2 text-center bg-emerald-100 text-emerald-900">Branding and QC Status Summary</th>
+                            </tr>
+                            <tr class="bg-gray-100 text-gray-700 uppercase tracking-wider select-none">
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('uniqueCscPv')">Total CSC ID for PV ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('totalAdsk')">Total ADSK ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('totalPriority1')">Total Priority 1 ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('totalPriority2')">Total Priority 2 ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center bg-blue-50 text-blue-900" onclick="sortSummaryTable('pvDone')">Total PV Done ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('uploaded')">Unique Branding Uploaded ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('approved')">Unique Approved ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('pending')">Unique Pending QC ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('rejected')">Unique Rejected ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center bg-purple-50 text-purple-900" onclick="sortSummaryTable('dmRemarkCount')">DM Remark ↕</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summary-table-body" class="divide-y divide-gray-300"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- IMAGE PREVIEW MODAL -->
+    <div id="image-modal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 hidden" onclick="closeImageModal()">
+        <div class="relative max-w-4xl max-h-screen p-2 flex items-center justify-center overflow-hidden" onclick="event.stopPropagation()">
+            <button onclick="closeImageModal()" class="absolute top-2 right-2 bg-red-600 text-white font-bold rounded-full w-8 h-8 flex items-center justify-center shadow-lg hover:bg-red-700 text-sm z-20">✕</button>
+            <img id="modal-img-tag" src="" alt="Large Preview" onclick="toggleImageZoom(event)" class="max-w-full max-h-[85vh] rounded-lg shadow-2xl border-2 border-white object-contain">
+        </div>
     </div>
-  </div>
 
-  <script>
-    const WORKER_URL = "https://labourekycsearch.pushpen29.workers.dev/";
-    const PAGE_SIZE = 10;
-    let allRecords = [];
-    let filteredRecords = [];
-    let currentPage = 1;
-    let totalRecords = 0;
-    let totalPages = 1;
+    <!-- REJECTION REMARK MODAL -->
+    <div id="reject-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white p-6 rounded-xl shadow-lg max-w-md w-full mx-4 space-y-4">
+            <h3 class="text-lg font-bold text-red-600">❌ Select Rejection Remark</h3>
+            <p class="text-xs text-gray-500">Please specify the reason for rejecting this photo:</p>
+            
+            <select id="rejection-remark-select" onchange="handleRejectReasonChange()" class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-sm">
+                <option value="">-- Select Reason --</option>
+                <option value="Common Branding Ka Banner nhi laga hai">Common Branding Ka Banner nhi laga hai</option>
+                <option value="Lohe Ke Frame Me Banner Nahi Laga Hai">Lohe Ke Frame Me Banner Nahi Laga Hai</option>
+                <option value="Branding Ka Poster Clear Dikhai Nhi De Raha Hai">Branding Ka Poster Clear Dikhai Nhi De Raha Hai</option>
+                <option value="Branding ka Photo Center Ke Bahar Nahi Laga Hai">Branding ka Photo Center Ke Bahar/Samne Upar Me Nahi Laga Hai</option>
+                <option value="Branding ka Photo Damaged ya Kharab Ho Chuka Hai">Branding ka Photo Damaged ya Kharab Ho Chuka Hai</option>
+                <option value="AI Generated Branding ki Photo Upload ki gyi hai">AI Generated Branding ki Photo Upload ki gyi hai</option>
+                <option value="Other Issue">Other Issue</option>
+            </select>
 
-    function getLockedDmDistrict() {
-      try {
-        const hp = new URLSearchParams(String(window.location.hash || "").replace(/^#/, ""));
-        const sp = new URLSearchParams(window.location.search);
-        return String(hp.get("dmDistrict") || sp.get("dmDistrict") || "").trim();
-      } catch (e) { return ""; }
-    }
-    const LOCKED_DM_DISTRICT = getLockedDmDistrict();
+            <div id="other-reason-box" class="hidden pt-1">
+                <input type="text" id="custom-rejection-remark" placeholder="Enter custom rejection reason..." class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-red-500">
+            </div>
 
-    function getAdminKey() {
-      let key = (sessionStorage.getItem("labour_admin_key") || "").trim();
-      if (!key) {
-        key = (prompt("Enter Labour eKYC Admin Access Key:") || "").trim();
-        if (key) sessionStorage.setItem("labour_admin_key", key);
-      }
-      return key;
-    }
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeRejectModal()" class="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-semibold rounded-lg hover:bg-gray-300">Cancel</button>
+                <button onclick="confirmRejectSubmit()" class="px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-lg hover:bg-red-700">Submit Rejection</button>
+            </div>
+        </div>
+    </div>
 
-    function workerHeaders() {
-      const h = { "Content-Type": "application/json" };
-      const key = getAdminKey();
-      if (key) h["X-Admin-Key"] = key;
-      return h;
-    }
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbzCIVhYltXttOFEVta3MGprydflFx1yosaEYgYB7ujuaBsd5s7zNnnPAhFeSc2F4gYz/exec";
+        
+        const blockData = {
+            "BALOD": ["BALOD", "DONDI", "DONDI LUHARA", "GUNDERDEHI", "GURUR"],
+            "BALODA BAZAR": ["BALODA BAZAR", "BHATAPARA", "KASDOL", "PALARI", "SIMGA"],
+            "BALRAMPUR": ["BALRAMPUR", "RAJPUR", "RAMANUJGANJ", "SAMRI(KUSMI)", "SHANKARGARH", "WADRAFNAGAR"],
+            "BASTAR": ["BAKAVAND", "BASTANAR", "BASTAR", "DARBHA", "JAGDALPUR", "LOHANDIGUDA", "TOKAPAL"],
+            "BEMETARA": ["BEMETARA", "BERLA", "NAWAGARH - B", "SAJA", "THANAKHAMRIA"],
+            "BIJAPUR": ["BHAIRAMGARH", "BHOPALPATTNAM", "BIJAPUR", "USUR"],
+            "BILASPUR": ["BILHA", "KOTA", "MASTURI", "TAKHATPUR"],
+            "DANTEWADA": ["BADE BACHELI", "DANTEWADA", "GIDAM", "KATEKALYAN", "KUAKONDA"],
+            "DHAMTARI": ["DHAMTARI", "KURUD", "MAGARLOD", "NAGRI"],
+            "DURG": ["DHAMDHA", "DURG", "PATAN"],
+            "GARIYABAND": ["BINDRANAVAGARH(GARIYABAND)", "CHHURA", "DEOBHOG", "MAINPUR", "RAJIM"],
+            "GAURELA-PENDRA-MARWAHI": ["MARWAHI", "PENDRA", "PENDRA ROAD GORELLA"],
+            "JANJGIR-CHAMPA": ["AKALTARA", "BALODA", "BAMHINDIH", "NAWAGARH - J", "PAMGARH"],
+            "JASHPUR": ["BAGICHA", "DULDULA", "FARSABAHAR", "JASHPUR", "KANSABEL", "KUNKURI", "MANORA", "PATTHALGAON"],
+            "KABIRDHAM": ["BODLA", "KAWARDHA", "PANDARIYA", "SAHASPUR LOHARA"],
+            "KANKER": ["ANTAGARH", "BHANUPRATAPPUR", "CHARAMA", "DURGKONDAL", "KANKER", "KOYALIBEDA", "NARHARPUR", "PAKHANJUR"],
+            "KHAIRAGARH-CHHUIKHADAN-GANDAI": ["CHHUIKHADAN", "GANDAI", "KHAIRAGARH"],
+            "KONDAGAON": ["BADE RAJPUR", "FARASGAON", "KESKAL", "KONDAGAON", "MAKDI"],
+            "KORBA": ["KARTALA", "KATGHORA", "KORBA", "PALI", "POUNDI-UPRODA"],
+            "KOREA": ["BAIKUNTHPUR", "SONHAT"],
+            "MAHASAMUND": ["BAGBAHRA", "BASNA", "KOMAKHAN", "MAHASAMUND", "PITHORA", "SARAIPALI"],
+            "MANENDRAGARH-CHIRMIRI-BHARATPUR": ["BHARATPUR", "KHADGANVA", "MANENDRAGARH"],
+            "MOHLA-MANPUR-AMBAGARH CHOUKI": ["AMBAGARH", "MANPUR", "MOHLA"],
+            "MUNGELI": ["LORMI", "MUNGELI", "PATHARIYA"],
+            "NARAYANPUR": ["NARAYANPUR", "ORCHHA"],
+            "RAIGARH": ["GHARGHODA", "KHARSIA", "LAILUNGA", "PUSOUR", "RAIGARH", "TAMNAR", "UDAIPUR (DHARAMJAIGARH)"],
+            "RAIPUR": ["ABHANPUR", "ARANG", "DHARSIWA", "TILDA"],
+            "RAJNANDGAON": ["CHHURIYA", "DONGARGAON", "DONGARGARH", "RAJNANDGAON"],
+            "SAKTI": ["DABHARA", "JAIJAIPUR", "MALKHARODA", "SAKTI"],
+            "SARANGARH-BILAIGARH": ["BARAMKELA", "BILAIGARH", "SARANGARH"],
+            "SUKMA": ["CHHINDGARH", "KONTA", "SUKMA"],
+            "SURAJPUR": ["BHAIYATHAN", "ODAGI", "PRATAPPUR", "PREMNAGAR", "RAMANUJNAGAR", "SURAJPUR"],
+            "SURGUJA": ["AMBIKAPUR", "BATOULI", "LAKHANPUR", "LUNDRA", "MAINPAT", "SITAPUR", "UDAYPUR"]
+        };
 
-    function getStatusBadgeHtml(status) {
-      const s = String(status || "Blank").trim();
-      const lower = s.toLowerCase();
-      if (lower === "whitelisted") return '<span class="badge badge-done">Whitelisted</span>';
-      if (lower === "registered") return '<span class="badge badge-reg">Registered</span>';
-      if (lower === "not registered") return '<span class="badge badge-notreg">Not Registered</span>';
-      if (lower === "requested") return '<span class="badge badge-req">Requested</span>';
-      return '<span class="badge badge-blank">Blank</span>';
-    }
+        let allQcCenters = [];
+        let filteredQcCenters = [];
+        let currentPage = 1;
+        const pageSize = 10;
+        let selectedCscForReject = null;
+        let selectedRowIndexForReject = null; 
+        
+        let fetchedCenters = [];
+        let currentStartLat = null;
+        let currentStartLon = null;
+        let mapInstance = null;
 
-    function setLoading(show, text = "Loading....Please Wait") {
-      document.getElementById("loadingText").textContent = text;
-      document.getElementById("loadingPopup").style.display = show ? "flex" : "none";
-      document.getElementById("refreshBtn").disabled = show;
-      document.getElementById("exportBtn").disabled = show;
-      document.getElementById("districtSelect").disabled = show;
-      document.getElementById("statusSelect").disabled = show;
-    }
+        let qcSortColumn = null;
+        let qcSortAsc = true;
 
-    function setMessage(msg, type = "") {
-      const el = document.getElementById("statusMsg");
-      el.className = type;
-      el.textContent = msg;
-    }
+        let allPendingVLEs = [];
+        let filteredPendingVLEs = [];
+        let pendingCurrentPage = 1;
+        let pendingSortColumn = null;
+        let pendingSortAsc = true;
 
-    function populateDistricts(districts) {
-      if (!Array.isArray(districts)) return;
-      const sel = document.getElementById("districtSelect");
-      const current = sel.value;
-      sel.innerHTML = '<option value="">All Districts</option>' +
-        districts.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
-      if (LOCKED_DM_DISTRICT) {
-        const matched = districts.find((d) => d.toLowerCase() === LOCKED_DM_DISTRICT.toLowerCase());
-        if (matched) sel.value = matched;
-        else {
-          const opt = document.createElement("option");
-          opt.value = LOCKED_DM_DISTRICT;
-          opt.textContent = LOCKED_DM_DISTRICT;
-          sel.appendChild(opt);
-          sel.value = LOCKED_DM_DISTRICT;
+        let LOCKED_DM_DISTRICT = "";
+
+        function getLockedDmDistrictFromUrl() {
+            try {
+                const hashParams = new URLSearchParams(String(window.location.hash || "").replace(/^#/, ""));
+                const searchParams = new URLSearchParams(window.location.search);
+                return String(hashParams.get("dmDistrict") || searchParams.get("dmDistrict") || "").trim();
+            } catch (e) {
+                return "";
+            }
         }
-        sel.disabled = true;
-      } else if (current && districts.some((d) => d.toLowerCase() === current.toLowerCase())) {
-        const matched = districts.find((d) => d.toLowerCase() === current.toLowerCase());
-        sel.value = matched;
-      }
-    }
 
-    function updatePaginationUI() {
-      totalPages = Math.max(1, Math.ceil(totalRecords / PAGE_SIZE));
-      if (currentPage > totalPages) currentPage = totalPages;
-
-      const start = totalRecords === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
-      const end = Math.min(currentPage * PAGE_SIZE, totalRecords);
-
-      document.getElementById("totalBadge").textContent = `Total Records: ${totalRecords}`;
-      document.getElementById("rangeInfo").textContent = `Showing ${start}–${end} of ${totalRecords}`;
-      document.getElementById("pageInput").value = currentPage;
-      document.getElementById("pageInput").max = totalPages;
-      document.getElementById("totalPagesText").textContent = `of ${totalPages}`;
-
-      document.getElementById("firstBtn").disabled = currentPage <= 1;
-      document.getElementById("prevBtn").disabled = currentPage <= 1;
-      document.getElementById("nextBtn").disabled = currentPage >= totalPages;
-      document.getElementById("lastBtn").disabled = currentPage >= totalPages;
-    }
-
-    function onFilterChange() {
-      currentPage = 1;
-      applyFiltersAndRender();
-    }
-
-    function goToPage(page) {
-      const target = Math.max(1, Math.min(totalPages, Number(page) || 1));
-      if (target === currentPage) return;
-      currentPage = target;
-      renderCurrentPage();
-    }
-
-    function jumpToInputPage() {
-      const val = Number(document.getElementById("pageInput").value);
-      if (!val || val < 1 || val > totalPages) {
-        setMessage(`Please enter a page number between 1 and ${totalPages}.`, "error");
-        return;
-      }
-      goToPage(val);
-    }
-
-    function applyFiltersAndRender() {
-      const district = document.getElementById("districtSelect").value.trim().toLowerCase();
-      const filter = document.getElementById("statusSelect").value;
-
-      filteredRecords = allRecords.filter((item) => {
-        const stLower = String(item.status || "Blank").trim().toLowerCase();
-        let matchStatus = true;
-
-        if (filter === "whitelisted") matchStatus = stLower === "whitelisted";
-        else if (filter === "registered") matchStatus = stLower === "registered";
-        else if (filter === "not_registered") matchStatus = stLower === "not registered";
-        else if (filter === "requested") matchStatus = stLower === "requested";
-        else if (filter === "blank") matchStatus = stLower === "blank" || stLower === "";
-
-        if (!matchStatus) return false;
-        if (district && String(item.district || "").trim().toLowerCase() !== district) {
-          return false;
+        function applyLockedDistrictToSelect(selectId, lockedDist) {
+            const sel = document.getElementById(selectId);
+            if (!sel || !lockedDist) return;
+            const targetKey = normalizeDistrictName(lockedDist);
+            const matched = Array.from(sel.options).find(opt =>
+                opt.value && opt.value !== "ALL" && normalizeDistrictName(opt.value) === targetKey
+            );
+            if (matched) {
+                sel.value = matched.value;
+                LOCKED_DM_DISTRICT = matched.value;
+            } else {
+                const opt = document.createElement("option");
+                opt.value = lockedDist.toUpperCase();
+                opt.textContent = lockedDist.toUpperCase();
+                sel.appendChild(opt);
+                sel.value = opt.value;
+                LOCKED_DM_DISTRICT = opt.value;
+            }
+            sel.disabled = true;
+            sel.classList.add("bg-slate-100", "cursor-not-allowed", "font-bold", "text-blue-900");
         }
-        return true;
-      });
 
-      totalRecords = filteredRecords.length;
-      renderCurrentPage();
-    }
-
-    function renderCurrentPage() {
-      setMessage("");
-      updatePaginationUI();
-
-      const tbody = document.getElementById("tableBody");
-      const offset = (currentPage - 1) * PAGE_SIZE;
-      const pageItems = filteredRecords.slice(offset, offset + PAGE_SIZE);
-
-      if (pageItems.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="empty-row">No records found.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = pageItems.map((item, idx) => `
-        <tr>
-          <td>${offset + idx + 1}</td>
-          <td>${escapeHtml(item.district)}</td>
-          <td>${escapeHtml(item.block)}</td>
-          <td>${escapeHtml(item.gpWard)}</td>
-          <td>${escapeHtml(item.cscId)}</td>
-          <td>${escapeHtml(item.name)}</td>
-          <td>${escapeHtml(item.mobile)}</td>
-          <td>${getStatusBadgeHtml(item.status)}</td>
-        </tr>
-      `).join("");
-    }
-
-    async function loadData() {
-      setMessage("");
-      setLoading(true, "Loading All Records....Please Wait");
-
-      try {
-        const res = await fetch(WORKER_URL, {
-          method: "POST",
-          headers: workerHeaders(),
-          body: JSON.stringify({
-            action: "getRequestedList",
-            filter: "all",
-            district: LOCKED_DM_DISTRICT || "",
-            offset: 0,
-            limit: 20000,
-          }),
+        // Auto-load summary data in background when page loads + lock DM district if launched from DM Panel
+        window.addEventListener('DOMContentLoaded', (event) => {
+            const rawLocked = getLockedDmDistrictFromUrl();
+            if (rawLocked) {
+                applyLockedDistrictToSelect('qc-district-select', rawLocked);
+                applyLockedDistrictToSelect('district-select', rawLocked);
+                applyLockedDistrictToSelect('pending-district-select', rawLocked);
+                if (typeof onDistrictChangeForRoute === 'function') onDistrictChangeForRoute();
+                const badge = document.getElementById('total-badge');
+                if (badge) badge.textContent = `🔒 District: ${LOCKED_DM_DISTRICT}`;
+            }
+            loadSummaryData();
         });
 
-        const data = await res.json();
-        const tbody = document.getElementById("tableBody");
-
-        if (!data.success) {
-          if (res.status === 401) sessionStorage.removeItem("labour_admin_key");
-          setMessage("Error: " + (data.error || "Failed to load data"), "error");
-          tbody.innerHTML = '<tr><td colspan="8" class="empty-row">Failed to load records.</td></tr>';
-          allRecords = [];
-          filteredRecords = [];
-          totalRecords = 0;
-          updatePaginationUI();
-          return;
+        function showGlobalLoader(message) {
+            if (message) {
+                document.getElementById('global-loader-text').innerText = message;
+            }
+            document.getElementById('global-loader').classList.remove('hidden');
         }
 
-        allRecords = data.items || [];
-        populateDistricts(data.districts);
-        currentPage = 1;
-        applyFiltersAndRender();
-      } catch (err) {
-        setMessage("Network error: " + err.message, "error");
-      } finally {
-        setLoading(false);
-      }
-    }
+        function hideGlobalLoader() {
+            document.getElementById('global-loader').classList.add('hidden');
+        }
 
-    function exportToExcel() {
-      const district = document.getElementById("districtSelect").value;
-      const filter = document.getElementById("statusSelect").value;
+        function switchTab(tab) {
+            let qcSec = document.getElementById('section-qc');
+            let routeSec = document.getElementById('section-route');
+            let pendingSec = document.getElementById('section-pending');
+            let summarySec = document.getElementById('section-summary');
 
-      setMessage("");
-      if (filteredRecords.length === 0) {
-        setMessage("No records available to export.", "error");
-        return;
-      }
+            let qcBtn = document.getElementById('tab-qc-btn');
+            let routeBtn = document.getElementById('tab-route-btn');
+            let pendingBtn = document.getElementById('tab-pending-btn');
+            let summaryBtn = document.getElementById('tab-summary-btn');
 
-      const exportRows = filteredRecords.map((item, idx) => ({
-        "S.No.": idx + 1,
-        "District": item.district,
-        "Block": item.block,
-        "GP / Ward": item.gpWard,
-        "CSC ID": item.cscId,
-        "VLE Name": item.name,
-        "Mobile No": item.mobile,
-        "Status": item.status,
-      }));
+            qcSec.classList.add('hidden');
+            routeSec.classList.add('hidden');
+            pendingSec.classList.add('hidden');
+            summarySec.classList.add('hidden');
 
-      const distLabel = (district || "All_Districts").replace(/\s+/g, "_");
-      const statusLabel = filter.replace(/\s+/g, "_");
-      const fileName = `Labour_eKYC_${distLabel}_${statusLabel}.xlsx`;
+            qcBtn.className = "pb-3 px-3 font-semibold text-gray-500 hover:text-gray-800 transition text-sm whitespace-nowrap";
+            routeBtn.className = "pb-3 px-3 font-semibold text-gray-500 hover:text-gray-800 transition text-sm whitespace-nowrap";
+            pendingBtn.className = "pb-3 px-3 font-semibold text-gray-500 hover:text-gray-800 transition text-sm whitespace-nowrap";
+            summaryBtn.className = "pb-3 px-3 font-semibold text-gray-500 hover:text-gray-800 transition text-sm whitespace-nowrap";
 
-      if (typeof XLSX !== "undefined") {
-        const ws = XLSX.utils.json_to_sheet(exportRows);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Labour_eKYC_Report");
-        XLSX.writeFile(wb, fileName);
-      } else {
-        const headers = Object.keys(exportRows[0]);
-        const csvLines = [
-          headers.join(","),
-          ...exportRows.map((row) =>
-            headers.map((h) => `"${String(row[h] || "").replace(/"/g, '""')}"`).join(",")
-          ),
-        ];
-        const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = fileName.replace(/\.xlsx$/, ".csv");
-        a.click();
-        URL.revokeObjectURL(url);
-      }
+            if (tab === 'qc') {
+                qcSec.classList.remove('hidden');
+                qcBtn.className = "pb-3 px-3 font-bold text-blue-600 border-b-2 border-blue-600 transition text-sm whitespace-nowrap";
+            } else if (tab === 'route') {
+                routeSec.classList.remove('hidden');
+                routeBtn.className = "pb-3 px-3 font-bold text-blue-600 border-b-2 border-blue-600 transition text-sm whitespace-nowrap";
+            } else if (tab === 'pending') {
+                pendingSec.classList.remove('hidden');
+                pendingBtn.className = "pb-3 px-3 font-bold text-blue-600 border-b-2 border-blue-600 transition text-sm whitespace-nowrap";
+            } else if (tab === 'summary') {
+                summarySec.classList.remove('hidden');
+                summaryBtn.className = "pb-3 px-3 font-bold text-blue-600 border-b-2 border-blue-600 transition text-sm whitespace-nowrap";
+            }
+        }
 
-      setMessage(`Exported ${filteredRecords.length} records successfully!`, "success");
-    }
+        // Tab 3 Functions (Pending VLEs)
+        async function loadPendingVLEsList() {
+            showGlobalLoader('Loading pending VLEs list, please wait...');
+            try {
+                let distParam = LOCKED_DM_DISTRICT ? LOCKED_DM_DISTRICT : 'ALL';
+                let response = await fetch(`${API_URL}?action=getPendingVLEsList&district=${encodeURIComponent(distParam)}`);
+                let result = await response.json();
+                hideGlobalLoader();
 
-    loadData();
-  </script>
+                if (result.success) {
+                    allPendingVLEs = result.data || [];
+                    try {
+                        const remarkResponse = await fetch(`${API_URL}?action=getPendingVLERemarks`);
+                        const remarkResult = await remarkResponse.json();
+                        if (remarkResult.success && remarkResult.remarks) {
+                            allPendingVLEs.forEach(v => {
+                                v.pendingUploadRemark = remarkResult.remarks[normalizePendingCscId(v.cscId)] || '';
+                                v.remarkEditing = !v.pendingUploadRemark;
+                            });
+                        }
+                    } catch (remarkErr) {
+                        console.warn('Saved remarks load failed:', remarkErr);
+                    }
+                    
+                    let prioritySelect = document.getElementById('pending-priority-filter');
+                    let priorityOpts = `<option value="ALL">All Priorities</option>`;
+                    if (result.priorities) {
+                        result.priorities.forEach(p => {
+                            priorityOpts += `<option value="${p}">${p}</option>`;
+                        });
+                    }
+                    prioritySelect.innerHTML = priorityOpts;
+
+                    document.getElementById('pending-controls').classList.remove('hidden');
+                    document.getElementById('pending-content-container').classList.remove('hidden');
+                    filterPendingVLEs();
+                } else {
+                    alert('Failed to load pending VLEs data.');
+                }
+            } catch (err) {
+                hideGlobalLoader();
+                console.error(err);
+                alert('Connection error! Please try again.');
+            }
+        }
+
+        function triggerMasterPVSync() {
+            showGlobalLoader('Syncing PV data to Master Sheet, please wait...');
+            fetch(`${API_URL}?action=syncMasterPV`)
+                .then(response => response.json())
+                .then(data => {
+                    hideGlobalLoader();
+                    if (data.success) {
+                        alert(data.message);
+                        loadPendingVLEsList();
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                })
+                .catch(err => {
+                    hideGlobalLoader();
+                    console.error(err);
+                    alert('Network error! Please try again.');
+                });
+        }
+
+        function normalizeDistrictName(value) {
+            const cleaned = String(value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const aliases = {
+                'KORIYA': 'KOREA',
+                'KABIRDHAM': 'KABEERDHAM',
+                'KAWARDHA': 'KABEERDHAM',
+                'KABIRDAM': 'KABEERDHAM',
+                'GAURELLAPENDRAMARWAHI': 'GAURELAPENDRAMARWAHI',
+                'MOHLAMANPURAMBAGARHCHOWKI': 'MOHLAMANPURAMBAGARHCHOUKI',
+                'BINDRANAVAGARHGARIYABAND': 'GARIYABAND'
+            };
+            return aliases[cleaned] || cleaned;
+        }
+
+        function getPendingDistrictLabel(value) {
+            const rawName = String(value || '').trim();
+            const normalizedName = normalizeDistrictName(rawName);
+            const select = document.getElementById('pending-district-select');
+            const matchedOption = Array.from(select.options).find(option =>
+                option.value !== 'ALL' && normalizeDistrictName(option.value) === normalizedName
+            );
+            return matchedOption ? matchedOption.textContent.trim() : rawName;
+        }
+        function filterPendingVLEs() {
+            let district = document.getElementById('pending-district-select').value;
+            let query = document.getElementById('pending-search').value.toLowerCase();
+            let priorityFilter = document.getElementById('pending-priority-filter').value;
+            
+            filteredPendingVLEs = allPendingVLEs.filter(v => {
+                let matchDistrict = (district === 'ALL') || (normalizeDistrictName(v.district) === normalizeDistrictName(district));
+                let matchQuery = String(v.cscId || '').toLowerCase().includes(query) || String(v.vleName || '').toLowerCase().includes(query) || String(v.block || '').toLowerCase().includes(query);
+                let matchPriority = (priorityFilter === 'ALL') || (String(v.priority || '').trim().toLowerCase() === priorityFilter.trim().toLowerCase());
+                return matchDistrict && matchQuery && matchPriority;
+            });
+
+            if (pendingSortColumn) {
+                sortPendingSort();
+            }
+
+            pendingCurrentPage = 1;
+            renderPendingVLETable();
+        }
+
+        function sortPendingSort() {
+            if (!pendingSortColumn) return;
+            filteredPendingVLEs.sort((a, b) => {
+                let valA = a[pendingSortColumn];
+                let valB = b[pendingSortColumn];
+
+                if (pendingSortColumn === 'srNo') {
+                    return pendingSortAsc ? Number(valA) - Number(valB) : Number(valB) - Number(valA);
+                } else {
+                    let strA = String(valA || '').trim().toLowerCase();
+                    let strB = String(valB || '').trim().toLowerCase();
+                    return pendingSortAsc ? strA.localeCompare(strB) : strB.localeCompare(strA);
+                }
+            });
+        }
+
+        function sortPendingTable(columnKey) {
+            if (pendingSortColumn === columnKey) {
+                pendingSortAsc = !pendingSortAsc;
+            } else {
+                pendingSortColumn = columnKey;
+                pendingSortAsc = true;
+            }
+            sortPendingSort();
+            pendingCurrentPage = 1;
+            renderPendingVLETable();
+        }
+
+        function renderPendingVLETable() {
+            let tbody = document.getElementById('pending-table-body');
+            let totalPages = Math.ceil(filteredPendingVLEs.length / pageSize) || 1;
+
+            if (pendingCurrentPage > totalPages) pendingCurrentPage = totalPages;
+
+            if (filteredPendingVLEs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-gray-500 font-semibold">No pending VLEs found!</td></tr>`;
+                document.getElementById('pending-pagination-info').innerText = `Showing 0-0 of 0`;
+                updatePendingPageJumpDropdown(1, 1);
+                return;
+            }
+
+            let startIndex = (pendingCurrentPage - 1) * pageSize;
+            let endIndex = Math.min(startIndex + pageSize, filteredPendingVLEs.length);
+            let paginatedItems = filteredPendingVLEs.slice(startIndex, endIndex);
+
+            let rowsHtml = paginatedItems.map((v, idx) => {
+                let globalIdx = startIndex + idx + 1;
+                v.srNo = globalIdx;
+                let savedRemark = v.pendingUploadRemark || v.remark || '';
+                let isEditing = v.remarkEditing === true || !savedRemark;
+                return `
+                    <tr class="hover:bg-gray-50 border-b border-gray-300">
+                        <td class="border border-gray-300 px-3 py-3 text-sm font-bold text-gray-700">${globalIdx}</td>
+                        <td class="border border-gray-300 px-3 py-3 text-sm font-semibold text-gray-800">${getPendingDistrictLabel(v.district)}</td>
+                        <td class="border border-gray-300 px-3 py-3 text-sm text-gray-700">${v.block}</td>
+                        <td class="border border-gray-300 px-3 py-3 text-sm font-semibold text-blue-600">${v.cscId}</td>
+                        <td class="border border-gray-300 px-3 py-3 text-sm font-bold text-gray-800">${v.vleName}</td>
+                        <td class="border border-gray-300 px-3 py-3 text-sm font-semibold text-gray-700">${v.priority || 'N/A'}</td>
+                        <td class="border border-gray-300 px-3 py-2.5 min-w-64">
+                            ${isEditing ? `
+                                <select id="pending-remark-${globalIdx}" class="w-full px-2 py-1.5 border border-gray-300 rounded text-xs bg-white">
+                                    <option value="">-- Remark chunein --</option>
+                                    <option value="Not Interested for Common Branding" ${savedRemark === 'Not Interested for Common Branding' ? 'selected' : ''}>Not Interested for Common Branding</option>
+                                    <option value="Shop Not Available" ${savedRemark === 'Shop Not Available' ? 'selected' : ''}>Shop Not Available</option>
+                                    <option value="Unable to Contact" ${savedRemark === 'Unable to Contact' ? 'selected' : ''}>Unable to Contact</option>
+                                </select>
+                            ` : `<span class="text-sm text-gray-700">${escapePendingRemark(savedRemark)}</span>`}
+                        </td>
+                        <td class="border border-gray-300 px-3 py-2.5 text-center">
+                            <button id="pending-submit-${globalIdx}" onclick="${isEditing ? `submitPendingVLERemark(${globalIdx - 1})` : `editPendingVLERemark(${globalIdx - 1})`}" class="px-3 py-1.5 ${isEditing ? 'bg-blue-600 hover:bg-blue-700' : 'bg-amber-500 hover:bg-amber-600'} text-white rounded text-xs font-semibold">${isEditing ? 'Submit' : 'Edit'}</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tbody.innerHTML = rowsHtml;
+            document.getElementById('pending-pagination-info').innerText = `Showing ${startIndex + 1}-${endIndex} of ${filteredPendingVLEs.length}`;
+            updatePendingPageJumpDropdown(pendingCurrentPage, totalPages);
+
+            document.getElementById('pending-prev-btn').disabled = pendingCurrentPage === 1;
+            document.getElementById('pending-next-btn').disabled = pendingCurrentPage >= totalPages;
+        }
+
+        function normalizePendingCscId(value) {
+            return String(value || '').trim().split('.')[0];
+        }
+
+        function escapePendingRemark(value) {
+            return String(value || '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[char]);
+        }
+
+        function editPendingVLERemark(recordIndex) {
+            const row = filteredPendingVLEs[recordIndex];
+            if (!row) return;
+            row.remarkEditing = true;
+            renderPendingVLETable();
+        }
+
+        async function submitPendingVLERemark(recordIndex) {
+            const row = filteredPendingVLEs[recordIndex];
+            const select = document.getElementById(`pending-remark-${recordIndex + 1}`);
+            const button = document.getElementById(`pending-submit-${recordIndex + 1}`);
+            const remark = select?.value || '';
+
+            if (!row || !remark) {
+                alert('Please select a remark before submitting.');
+                return;
+            }
+
+            const params = new URLSearchParams({
+                action: 'savePendingVLERemark',
+                district: row.district || '',
+                block: row.block || '',
+                cscId: row.cscId || '',
+                remark
+            });
+
+            button.disabled = true;
+            button.textContent = 'Saving...';
+            try {
+                const response = await fetch(`${API_URL}?${params.toString()}`);
+                const result = await response.json();
+                if (!result.success) throw new Error(result.message || 'Failed to save remark.');
+
+                row.pendingUploadRemark = remark;
+                row.remarkEditing = false;
+                renderPendingVLETable();
+                alert(result.message || 'Remark saved to Google Sheet.');
+            } catch (err) {
+                console.error('Pending VLE remark save error:', err);
+                button.disabled = false;
+                button.textContent = 'Submit';
+                alert(err.message || 'Unable to save remark. Please check the backend action.');
+            }
+        }
+        function updatePendingPageJumpDropdown(curr, total) {
+            let select = document.getElementById('pending-page-jump-select');
+            document.getElementById('pending-total-pages-label').innerText = `of ${total}`;
+            let optionsHtml = '';
+            for (let i = 1; i <= total; i++) {
+                optionsHtml += `<option value="${i}" ${i === curr ? 'selected' : ''}>${i}</option>`;
+            }
+            select.innerHTML = optionsHtml;
+        }
+
+        function changePendingPage(direction) {
+            pendingCurrentPage += direction;
+            renderPendingVLETable();
+        }
+
+        function jumpToPendingPage(pageNo) {
+            pendingCurrentPage = parseInt(pageNo);
+            renderPendingVLETable();
+        }
+
+        function exportPendingToCSV() {
+            let selectedDistrict = document.getElementById('pending-district-select').value;
+            let dataToExport = [];
+
+            if (selectedDistrict === "ALL") {
+                dataToExport = allPendingVLEs;
+            } else {
+                dataToExport = allPendingVLEs.filter(v => {
+                    return normalizeDistrictName(v.district) === normalizeDistrictName(selectedDistrict);
+                });
+            }
+
+            if (!dataToExport || dataToExport.length === 0) {
+                alert('No data available to export!');
+                return;
+            }
+
+            let csvRows = [];
+            csvRows.push(["S.No", "District", "Block", "CSC ID", "VLE Name", "Priority"]);
+
+            dataToExport.forEach((v, idx) => {
+                csvRows.push([
+                    idx + 1,
+                    getPendingDistrictLabel(v.district),
+                    v.block || '',
+                    v.cscId || '',
+                    v.vleName || '',
+                    v.priority || ''
+                ]);
+            });
+
+            let csvContent = csvRows.map(e => e.map(val => `"${String(val).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+
+            let blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            let url = URL.createObjectURL(blob);
+            let link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Pending_Branding_Upload_${selectedDistrict}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // Summary Dashboard Data Loading Function
+        let summaryDataList = [];
+        let summaryOriginalOrder = new Map();
+        let summarySortCol = null;
+        let summarySortAsc = true;
+
+        async function loadSummaryData(showLoader = false) {
+            if (showLoader) {
+                showGlobalLoader('Refreshing summary data, please wait...');
+            }
+            try {
+                let response = await fetch(`${API_URL}?action=getDistrictSummary`);
+                let result = await response.json();
+
+                if (result.success) {
+                    summaryDataList = result.data || [];
+                    summaryOriginalOrder = new Map(summaryDataList.map((item, index) => [item, index]));
+                    
+                    if (result.totals) {
+                        document.getElementById('sum-total').innerText = result.totals.total || 0;
+                        document.getElementById('sum-approved').innerText = result.totals.approved || 0;
+                        document.getElementById('sum-pvdone').innerText = result.totals.pvDone || 0;
+                        document.getElementById('sum-pending').innerText = result.totals.pending || 0;
+                        document.getElementById('sum-rejected').innerText = result.totals.rejected || 0;
+                    }
+
+                    renderSummaryTable(summaryDataList);
+                } else if (showLoader) {
+                    alert('Failed to refresh summary data.');
+                }
+            } catch (err) {
+                console.error("Summary background load error:", err);
+                if (showLoader) {
+                    alert('Connection error! Please try again.');
+                }
+            } finally {
+                if (showLoader) {
+                    hideGlobalLoader();
+                }
+            }
+        }
+
+        function renderSummaryTable(data) {
+            let tbody = document.getElementById('summary-table-body');
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="12" class="px-4 py-6 text-center text-gray-500 font-semibold">No data available!</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map((item, idx) => `
+                <tr class="hover:bg-gray-50 border-b border-gray-300">
+                    <td class="border border-gray-300 px-3 py-2.5 text-center font-bold text-gray-700">${idx + 1}</td>
+                    <td class="border border-gray-300 px-3 py-2.5 font-bold text-gray-800">${item.district}</td>
+                    <td class="border border-gray-300 px-3 py-2.5 text-center font-semibold text-blue-600">${item.uniqueCscPv || 0}</td>
+                    <td class="border border-gray-300 px-3 py-2.5 text-center text-gray-700">${item.totalAdsk || 0}</td>
+                    <td class="border border-gray-300 px-3 py-2.5 text-center text-gray-700">${item.totalPriority1 || 0}</td>
+                    <td class="border border-gray-300 px-3 py-2.5 text-center text-gray-700">${item.totalPriority2 || 0}</td>
+                    <td class="border border-gray-300 px-3 py-2.5 text-center font-bold text-blue-700 bg-blue-50/50 text-sm">${item.pvDone || 0}</td>
+                    <td class="border border-gray-300 px-3 py-2.5 text-center text-indigo-600">${item.uploaded || 0}</td>
+                    <td class="border border-gray-300 px-3 py-2.5 text-center text-green-600 font-semibold">${item.approved || 0}</td>
+                    <td class="border border-gray-300 px-3 py-2.5 text-center text-amber-600 font-semibold">${item.pending || 0}</td>
+                    <td class="border border-gray-300 px-3 py-2.5 text-center text-red-600 font-semibold">${item.rejected || 0}</td>
+                    <td class="border border-gray-300 px-3 py-2.5 text-center text-purple-700 bg-purple-50/50 font-semibold">${item.dmRemarkCount || 0}</td>
+                </tr>
+            `).join('');
+        }
+
+        function sortSummaryTable(columnKey) {
+            if (summarySortCol === columnKey) {
+                summarySortAsc = !summarySortAsc;
+            } else {
+                summarySortCol = columnKey;
+                summarySortAsc = true;
+            }
+
+            summaryDataList.sort((a, b) => {
+                let valA = a[columnKey];
+                let valB = b[columnKey];
+
+                if (columnKey === 'srNo') {
+                    let indexA = summaryOriginalOrder.get(a) ?? 0;
+                    let indexB = summaryOriginalOrder.get(b) ?? 0;
+                    return summarySortAsc ? indexA - indexB : indexB - indexA;
+                } else if (columnKey === 'district') {
+                    let strA = String(valA || '').trim().toLowerCase();
+                    let strB = String(valB || '').trim().toLowerCase();
+                    return summarySortAsc ? strA.localeCompare(strB) : strB.localeCompare(strA);
+                } else {
+                    return summarySortAsc ? Number(valA || 0) - Number(valB || 0) : Number(valB || 0) - Number(valA || 0);
+                }
+            });
+
+            renderSummaryTable(summaryDataList);
+        }
+
+        function filterSummaryTable() {
+            let query = document.getElementById('summary-search').value.toLowerCase();
+            let filtered = summaryDataList.filter(item => 
+                String(item.district || '').toLowerCase().includes(query)
+            );
+            renderSummaryTable(filtered);
+        }
+
+        function downloadCsvFromObjects(rows, filename) {
+            const csv = [
+                Object.keys(rows[0]),
+                ...rows.map(row => Object.values(row))
+            ].map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+            const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportSummaryToExcel() {
+            const searchInput = document.getElementById('summary-search');
+            const query = String(searchInput?.value || '').trim().toLowerCase();
+            const exportData = summaryDataList.filter(item =>
+                String(item.district || '').toLowerCase().includes(query)
+            );
+
+            if (!exportData.length) {
+                alert('No summary data available to export.');
+                return;
+            }
+
+            const rows = exportData.map((item, index) => ({
+                'S.No': index + 1,
+                'District Name': item.district || '',
+                'Unique CSC ID for PV': Number(item.uniqueCscPv || 0),
+                'Total ADSK': Number(item.totalAdsk || 0),
+                'Total Priority 1': Number(item.totalPriority1 || 0),
+                'Total Priority 2': Number(item.totalPriority2 || 0),
+                'Total PV Done': Number(item.pvDone || 0),
+                'Unique Branding Uploaded': Number(item.uploaded || 0),
+                'Unique Approved': Number(item.approved || 0),
+                'Unique Pending QC': Number(item.pending || 0),
+                'Unique Rejected': Number(item.rejected || 0),
+                'DM Remark': Number(item.dmRemarkCount || 0)
+            }));
+
+            const date = new Date().toISOString().slice(0, 10);
+            downloadCsvFromObjects(rows, `District_Summary_${date}.csv`);
+        }
+
+        async function downloadDMRemarkList() {
+            showGlobalLoader('Fetching DM Remark list, please wait...');
+            try {
+                const response = await fetch(`${API_URL}?action=getDMRemarkList`);
+                const result = await response.json();
+                hideGlobalLoader();
+
+                if (!result.success) {
+                    alert(result.message || 'Failed to load DM Remark list.');
+                    return;
+                }
+
+                const list = result.data || [];
+                if (list.length === 0) {
+                    alert('No DM remarks found to download.');
+                    return;
+                }
+
+                const rows = list.map((item, index) => ({
+                    'S.No': index + 1,
+                    'District': item.district || '',
+                    'Block': item.block || '',
+                    'CSC ID': item.cscId || '',
+                    'VLE Name': item.vleName || '',
+                    'Priority Status': item.priority || '',
+                    'DM Remark': item.remark || ''
+                }));
+
+                const date = new Date().toISOString().slice(0, 10);
+                downloadCsvFromObjects(rows, `DM_Remark_List_${date}.csv`);
+            } catch (err) {
+                hideGlobalLoader();
+                console.error('DM Remark list download error:', err);
+                alert('Connection error! Please try again.');
+            }
+        }
+
+        function getDirectDriveUrl(url) {
+            if (!url) return '';
+            let fileId = '';
+            if (url.includes('/d/')) {
+                let parts = url.split('/d/');
+                if (parts[1]) fileId = parts[1].split('/')[0];
+            } else if (url.includes('id=')) {
+                let match = url.match(/id=([a-zA-Z0-9_-]+)/);
+                if (match) fileId = match[1];
+            }
+            if (fileId) return `https://lh3.googleusercontent.com/d/${fileId}`;
+            return url;
+        }
+
+        function renderThumbnailHtml(photoLink) {
+            if (!photoLink) return '<span class="text-gray-400 text-xs">No Photo</span>';
+            let directUrl = getDirectDriveUrl(photoLink);
+            return `
+                <div class="flex flex-col items-center gap-1">
+                    <img src="${directUrl}" alt="Branding" class="w-14 h-14 object-cover rounded shadow cursor-pointer hover:opacity-80 transition border border-gray-300" onclick="openImageModal('${directUrl}')" title="Click to preview">
+                    <a href="${photoLink}" target="_blank" class="text-blue-600 hover:underline text-[10px] font-semibold">🔗 Open Full</a>
+                </div>
+            `;
+        }
+
+        function openImageModal(imgUrl) {
+            let modal = document.getElementById('image-modal');
+            let imgTag = document.getElementById('modal-img-tag');
+            imgTag.classList.remove('zoomed'); 
+            imgTag.style.transformOrigin = 'center center';
+            imgTag.src = getDirectDriveUrl(imgUrl);
+            modal.classList.remove('hidden');
+        }
+
+        function closeImageModal() {
+            let imgTag = document.getElementById('modal-img-tag');
+            imgTag.classList.remove('zoomed');
+            document.getElementById('image-modal').classList.add('hidden');
+        }
+
+        function toggleImageZoom(event) {
+            event.stopPropagation();
+            let imgTag = document.getElementById('modal-img-tag');
+            if (!imgTag.classList.contains('zoomed')) {
+                let rect = imgTag.getBoundingClientRect();
+                let clickX = event.clientX - rect.left;
+                let clickY = event.clientY - rect.top;
+                imgTag.style.transformOrigin = `${(clickX / rect.width) * 100}% ${(clickY / rect.height) * 100}%`;
+                imgTag.classList.add('zoomed');
+            } else {
+                imgTag.classList.remove('zoomed');
+                imgTag.style.transformOrigin = 'center center';
+            }
+        }
+
+        function openRejectModal(cscId, rowIndex) {
+            selectedCscForReject = cscId;
+            selectedRowIndexForReject = rowIndex; 
+            document.getElementById('rejection-remark-select').value = "";
+            document.getElementById('custom-rejection-remark').value = "";
+            document.getElementById('other-reason-box').classList.add('hidden');
+            document.getElementById('reject-modal').classList.remove('hidden');
+        }
+
+        function closeRejectModal() {
+            selectedCscForReject = null;
+            selectedRowIndexForReject = null;
+            document.getElementById('reject-modal').classList.add('hidden');
+        }
+
+        function handleRejectReasonChange() {
+            let selectVal = document.getElementById('rejection-remark-select').value;
+            let otherBox = document.getElementById('other-reason-box');
+            if (selectVal === 'Other Issue') {
+                otherBox.classList.remove('hidden');
+            } else {
+                otherBox.classList.add('hidden');
+                document.getElementById('custom-rejection-remark').value = '';
+            }
+        }
+
+        async function handleApprove(cscId, rowIndex) {
+            if (!confirm(`Kya aap CSC ID: ${cscId} ki photo approve karna chahte hain?`)) return;
+            await submitQcAction(cscId, 'Approved', '', rowIndex);
+        }
+
+        async function confirmRejectSubmit() {
+            let selectVal = document.getElementById('rejection-remark-select').value;
+            let reason = selectVal;
+            if (!selectVal) {
+                alert('Please select a rejection reason!');
+                return;
+            }
+            if (selectVal === 'Other Issue') {
+                let customText = document.getElementById('custom-rejection-remark').value.trim();
+                if (!customText) {
+                    alert('Please enter a reason for "Other Issue"!');
+                    return;
+                }
+                reason = customText;
+            }
+            if (!selectedCscForReject) return;
+            let cscId = selectedCscForReject;
+            let rowIndex = selectedRowIndexForReject; 
+            closeRejectModal();
+            await submitQcAction(cscId, 'Rejected', reason, rowIndex);
+        }
+
+        async function submitQcAction(cscId, status, remark, rowIndex) {
+            showGlobalLoader(`Updating status (${status}), please wait...`);
+            try {
+                let response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'updateQCStatus', cscId: cscId, status: status, remark: remark, rowIndex: rowIndex })
+                });
+                let result = await response.json();
+                if (result.success) {
+                    await loadPendingQC();
+                    hideGlobalLoader();
+                    alert(`Success: Status successfully updated to ${status}!`);
+                } else {
+                    hideGlobalLoader();
+                    alert('Failed to update status: ' + (result.message || 'Unknown error'));
+                }
+            } catch (err) {
+                hideGlobalLoader();
+                console.error(err);
+                alert('Connection error! Please try again.');
+            }
+        }
+
+        let qcDataLoaded = false;
+
+        function onQcDistrictChange() {
+            if (qcDataLoaded) {
+                filterQCData();
+            }
+        }
+
+        async function loadPendingQC() {
+            document.getElementById('qc-search').value = '';
+            document.getElementById('qc-status-filter').value = 'ALL';
+            showGlobalLoader('Fetching data, please wait...');
+
+            try {
+                let distParam = LOCKED_DM_DISTRICT ? LOCKED_DM_DISTRICT : 'ALL';
+                let response = await fetch(`${API_URL}?action=getPendingQC&district=${encodeURIComponent(distParam)}`);
+                let result = await response.json();
+                hideGlobalLoader();
+
+                if (result.success) {
+                    qcDataLoaded = true;
+                    allQcCenters = result.pendingCenters || [];
+                    allQcCenters.sort((a, b) => {
+                        let idA = String(a.cscId || '').trim();
+                        let idB = String(b.cscId || '').trim();
+                        if (idA !== idB) return idA.localeCompare(idB);
+                        return (a.uploadTimestamp ? new Date(a.uploadTimestamp).getTime() : 0) - (b.uploadTimestamp ? new Date(b.uploadTimestamp).getTime() : 0);
+                    });
+
+                    let prioritySelect = document.getElementById('qc-priority-filter');
+                    let priorityOpts = `<option value="ALL">All Priorities</option>`;
+                    if (result.priorities) {
+                        result.priorities.forEach(p => { priorityOpts += `<option value="${p}">${p}</option>`; });
+                    }
+                    prioritySelect.innerHTML = priorityOpts;
+
+                    document.getElementById('qc-controls').classList.remove('hidden');
+                    document.getElementById('qc-content-container').classList.remove('hidden');
+                    filterQCData();
+                } else {
+                    alert('Failed to load data.');
+                }
+            } catch (err) {
+                hideGlobalLoader();
+                console.error(err);
+                alert('Connection error! Please try again.');
+            }
+        }
+
+        function triggerPVSync() {
+            showGlobalLoader('Syncing PV data, please wait...');
+            fetch(`${API_URL}?action=syncPV`)
+                .then(response => response.json())
+                .then(data => {
+                    hideGlobalLoader();
+                    if (data.success) {
+                        alert(data.message);
+                        loadPendingQC();
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                })
+                .catch(err => {
+                    hideGlobalLoader();
+                    console.error(err);
+                    alert('Network error! Please try again.');
+                });
+        }
+
+        function filterQCData() {
+            let district = document.getElementById('qc-district-select').value;
+            let query = document.getElementById('qc-search').value.toLowerCase();
+            let statusFilter = document.getElementById('qc-status-filter').value;
+            let priorityFilter = document.getElementById('qc-priority-filter').value;
+
+            filteredQcCenters = allQcCenters.filter(c => {
+                let matchDistrict = (district === 'ALL') || (normalizeDistrictName(c.district) === normalizeDistrictName(district));
+                let matchQuery = String(c.cscId || '').toLowerCase().includes(query) || String(c.mobileNo || '').toLowerCase().includes(query) || String(c.vleName || '').toLowerCase().includes(query);
+                let matchStatus = (statusFilter === 'ALL') || (String(c.qcStatus || '').toLowerCase() === statusFilter.toLowerCase());
+                let matchPriority = (priorityFilter === 'ALL') || (String(c.priority || '').trim().toLowerCase() === priorityFilter.trim().toLowerCase());
+                return matchDistrict && matchQuery && matchStatus && matchPriority;
+            });
+
+            if (qcSortColumn) applySortToFiltered();
+            currentPage = 1;
+            renderQCTable();
+        }
+
+        function sortQcTable(columnKey) {
+            if (qcSortColumn === columnKey) qcSortAsc = !qcSortAsc;
+            else { qcSortColumn = columnKey; qcSortAsc = true; }
+            applySortToFiltered();
+            currentPage = 1;
+            renderQCTable();
+        }
+
+        function applySortToFiltered() {
+            if (!qcSortColumn) return;
+            filteredQcCenters.sort((a, b) => {
+                let valA = a[qcSortColumn], valB = b[qcSortColumn];
+                if (qcSortColumn === 'srNo') {
+                    return qcSortAsc ? Number(valA || 0) - Number(valB || 0) : Number(valB || 0) - Number(valA || 0);
+                } else if (qcSortColumn === 'uploadTimestamp') {
+                    return qcSortAsc ? (valA ? new Date(valA).getTime() : 0) - (valB ? new Date(valB).getTime() : 0) : (valB ? new Date(valB).getTime() : 0) - (valA ? new Date(valA).getTime() : 0);
+                } else {
+                    let strA = String(valA || '').trim().toLowerCase();
+                    let strB = String(valB || '').trim().toLowerCase();
+                    return qcSortAsc ? strA.localeCompare(strB) : strB.localeCompare(strA);
+                }
+            });
+        }
+
+        function renderQCTable() {
+            let tbody = document.getElementById('qc-table-body');
+            let totalPages = Math.ceil(filteredQcCenters.length / pageSize) || 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            if (filteredQcCenters.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-6 text-center text-gray-500 font-semibold">No records found!</td></tr>`;
+                document.getElementById('pagination-info').innerText = `Showing 0-0 of 0`;
+                updatePageJumpDropdown(1, 1);
+                return;
+            }
+
+            let startIndex = (currentPage - 1) * pageSize;
+            let endIndex = Math.min(startIndex + pageSize, filteredQcCenters.length);
+            let paginatedItems = filteredQcCenters.slice(startIndex, endIndex);
+
+            let lastCscId = null, colorToggle = false;
+            let rowsHtml = paginatedItems.map((c, idx) => {
+                let globalIdx = startIndex + idx + 1;
+                c.srNo = globalIdx; 
+                let statusUpper = (c.qcStatus || '').trim().toUpperCase();
+                let isFinalized = (statusUpper === 'APPROVED' || statusUpper === 'PV DONE' || statusUpper === 'REJECTED');
+
+                if (c.cscId !== lastCscId) { colorToggle = !colorToggle; lastCscId = c.cscId; }
+                let groupBgClass = colorToggle ? 'bg-blue-50/70' : 'bg-white';
+
+                return `
+                    <tr class="${groupBgClass} hover:bg-amber-100 border-b border-gray-300 transition" id="row-${c.cscId}">
+                        <td class="border border-gray-300 px-3 py-3 text-sm font-bold text-gray-700">${globalIdx}</td>
+                        <td class="border border-gray-300 px-3 py-3 text-sm font-semibold text-gray-800">${c.district}</td>
+                        <td class="border border-gray-300 px-3 py-3 text-sm font-medium text-gray-700">${c.block}</td>
+                        <td class="border border-gray-300 px-3 py-3 text-sm font-semibold text-blue-600">${c.cscId}</td>
+                        <td class="border border-gray-300 px-3 py-3 text-sm">
+                            <div class="font-bold text-gray-800">${c.vleName}</div>
+                            <div class="flex items-center gap-2 text-xs text-gray-600 mt-1">
+                                <span>${c.mobileNo || 'N/A'}</span>
+                                ${c.mobileNo ? `<a href="tel:${c.mobileNo}" class="bg-green-100 text-green-700 p-1 rounded-full hover:bg-green-200 transition" title="Direct Call">📞</a><a href="https://wa.me/91${c.mobileNo}" target="_blank" class="bg-emerald-100 text-emerald-700 p-1 rounded-full hover:bg-emerald-200 transition" title="WhatsApp Message">💬</a>` : ''}
+                            </div>
+                        </td>
+                        <td class="border border-gray-300 px-3 py-3 text-sm">
+                            <div class="text-gray-800 font-medium text-xs mb-1">${c.address || 'Address not available'}</div>
+                            ${c.lat && c.lon ? `<a href="https://www.google.com/maps?q=${c.lat},${c.lon}" target="_blank" class="inline-block bg-blue-50 text-blue-800 px-2 py-0.5 rounded text-xs font-semibold hover:bg-blue-100">🗺️ Map</a>` : 'N/A'}
+                        </td>
+                        <td class="border border-gray-300 px-3 py-3 text-sm text-center">${renderThumbnailHtml(c.photoLink)}</td>
+                        <td class="border border-gray-300 px-3 py-3 text-sm text-gray-600 text-xs">${c.uploadTimestamp || 'N/A'}</td>
+                        <td class="border border-gray-300 px-3 py-3 text-sm font-semibold text-gray-700">${c.priority || 'N/A'}</td>
+                        <td class="border border-gray-300 px-3 py-3 text-sm">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusUpper === 'APPROVED' ? 'bg-green-100 text-green-700' : statusUpper === 'REJECTED' ? 'bg-red-100 text-red-700' : statusUpper === 'PV DONE' ? 'bg-amber-100 text-amber-800' : 'bg-yellow-100 text-yellow-800'}">${c.qcStatus}</span>
+                        </td>
+                        <td class="border border-gray-300 px-3 py-3 text-sm text-center">
+                            ${isFinalized ? `<span class="text-xs text-gray-400 font-semibold italic">Locked</span>` : `<div class="flex justify-center items-center gap-3"><button onclick="handleApprove('${c.cscId}',${c.rowIndex})" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-xs font-bold shadow transition">Approve</button><button onclick="openRejectModal('${c.cscId}',${c.rowIndex})" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs font-bold shadow transition">Reject</button></div>`}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tbody.innerHTML = rowsHtml;
+            document.getElementById('pagination-info').innerText = `Showing ${startIndex + 1}-${endIndex} of ${filteredQcCenters.length}`;
+            updatePageJumpDropdown(currentPage, totalPages);
+
+            document.getElementById('prev-btn').disabled = currentPage === 1;
+            document.getElementById('next-btn').disabled = currentPage >= totalPages;
+        }
+
+        function updatePageJumpDropdown(curr, total) {
+            let select = document.getElementById('page-jump-select');
+            document.getElementById('total-pages-label').innerText = `of ${total}`;
+            let optionsHtml = '';
+            for (let i = 1; i <= total; i++) { optionsHtml += `<option value="${i}" ${i === curr ? 'selected' : ''}>${i}</option>`; }
+            select.innerHTML = optionsHtml;
+        }
+
+        function changePage(direction) { currentPage += direction; renderQCTable(); }
+        function jumpToPage(pageNo) { currentPage = parseInt(pageNo); renderQCTable(); }
+        function toggleSunlightMode() { document.body.classList.toggle('sunlight-mode'); }
+        function toggleStartInput() {
+            let startType = document.getElementById('start-type').value;
+            let manualBox = document.getElementById('manual-box');
+            if (startType === 'manual') manualBox.classList.remove('hidden');
+            else manualBox.classList.add('hidden');
+        }
+
+        function onDistrictChangeForRoute() {
+            let district = document.getElementById('district-select').value;
+            let blockSelect = document.getElementById('route-block-filter');
+            blockSelect.innerHTML = '<option value="ALL">🌐 All Blocks</option>';
+            
+            if (district && blockData[district]) {
+                blockData[district].forEach(b => {
+                    let opt = document.createElement('option');
+                    opt.value = b;
+                    opt.textContent = b;
+                    blockSelect.appendChild(opt);
+                });
+            }
+        }
+
+        async function loadNearestCenters() {
+            let district = document.getElementById('district-select').value;
+            if (!district) { alert('Please select a district first!'); return; }
+            let startType = document.getElementById('start-type').value;
+            let lat = '', lon = '';
+
+            if (startType === 'manual') {
+                lat = document.getElementById('manual-lat').value;
+                lon = document.getElementById('manual-lon').value;
+                if (!lat || !lon) { alert('Please enter manual Latitude and Longitude!'); return; }
+                proceedLoadRoute(district, lat, lon);
+            } else {
+                if (navigator.geolocation) {
+                    showGlobalLoader('Fetching your GPS location, please wait...');
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => { proceedLoadRoute(district, position.coords.latitude, position.coords.longitude); },
+                        (error) => { hideGlobalLoader(); alert('Failed to fetch GPS location: ' + error.message + '\nPlease use the "Enter Manual Lat, Long" option.'); },
+                        { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
+                    );
+                } else { alert('Geolocation is not supported by your browser.'); }
+            }
+        }
+
+        async function proceedLoadRoute(district, lat, lon) {
+            currentStartLat = parseFloat(lat); currentStartLon = parseFloat(lon);
+            showGlobalLoader('Calculating smart sequential route, please wait...');
+            document.getElementById('welcome-msg').classList.add('hidden');
+            document.getElementById('content-container').classList.add('hidden');
+
+            try {
+                let response = await fetch(`${API_URL}?action=dmRoute&district=${encodeURIComponent(district)}&lat=${lat}&lon=${lon}&limit=50`);
+                let result = await response.json();
+                hideGlobalLoader();
+
+                if (result.success) {
+                    fetchedCenters = result.centers || [];
+                    onDistrictChangeForRoute();
+                    document.getElementById('content-container').classList.remove('hidden');
+                    document.getElementById('list-title').innerText = `Smart Sequential Route (${fetchedCenters.length} Centers Found)`;
+                    renderRouteTable();
+                    renderMiniMap();
+                } else { alert('Failed to load route data.'); }
+            } catch (err) {
+                hideGlobalLoader(); console.error(err); alert('Connection error! Please try again.');
+            }
+        }
+
+        function toggleSelectAllRoute(selectAllCheckbox) {
+            let checkboxes = document.querySelectorAll('.route-row-checkbox');
+            let checkedCount = 0;
+
+            checkboxes.forEach(cb => {
+                let rowEl = cb.closest('tr');
+                if (rowEl.style.display !== 'none') {
+                    if (selectAllCheckbox.checked && checkedCount < 15) {
+                        cb.checked = true;
+                        checkedCount++;
+                    } else {
+                        cb.checked = false;
+                    }
+                }
+            });
+
+            if (selectAllCheckbox.checked && checkboxes.length > 15) {
+                alert('A maximum of 15 centers can be selected at once!');
+            }
+        }
+
+        function handleCheckboxChange(cb) {
+            let checkedCount = document.querySelectorAll('.route-row-checkbox:checked').length;
+            if (checkedCount > 15) {
+                cb.checked = false;
+                alert('You can select a maximum of 15 centers!');
+            }
+        }
+
+        function renderRouteTable() {
+            let tbody = document.getElementById('table-body');
+            let selectedBlock = document.getElementById('route-block-filter').value;
+
+            let displayCenters = fetchedCenters.filter(c => {
+                if (selectedBlock === 'ALL') return true;
+                return String(c.block || '').trim().toUpperCase() === selectedBlock.trim().toUpperCase();
+            });
+
+            if (displayCenters.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-gray-500 font-semibold">No unverified centers found for this block!</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = displayCenters.map((c, idx) => `
+                <tr class="hover:bg-gray-50 border-b border-gray-300">
+                    <td class="border border-gray-300 px-3 py-3 text-center">
+                        <input type="checkbox" value="${c.cscId}" class="route-row-checkbox w-4 h-4 cursor-pointer" onchange="handleCheckboxChange(this)" ${idx < 15 ? 'checked' : ''}>
+                    </td>
+                    <td class="border border-gray-300 px-4 py-3 text-sm font-bold text-gray-700">${idx + 1}</td>
+                    <td class="border border-gray-300 px-4 py-3 text-sm font-semibold text-gray-800">${c.block}</td>
+                    <td class="border border-gray-300 px-4 py-3 text-sm font-semibold text-blue-600">${c.cscId}</td>
+                    <td class="border border-gray-300 px-4 py-3 text-sm text-gray-800 font-medium">${c.vleName}</td>
+                    <td class="border border-gray-300 px-4 py-3 text-sm">
+                        <div>${c.mobileNo || 'N/A'}</div>
+                        ${c.mobileNo ? `<div class="flex gap-2 mt-1"><a href="tel:${c.mobileNo}" class="bg-green-100 text-green-700 px-2 py-0.5 rounded text-xs font-semibold">📞 Call</a><a href="https://wa.me/91${c.mobileNo}" target="_blank" class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-semibold">💬 WhatsApp</a></div>` : ''}
+                    </td>
+                    <td class="border border-gray-300 px-4 py-3 text-sm font-bold text-emerald-600">${c.distance !== null ? `${c.distance.toFixed(2)} km` : 'N/A'}</td>
+                    <td class="border border-gray-300 px-4 py-3 text-sm">
+                        <div class="text-gray-800 font-medium text-xs mb-1">${c.address || 'Address not available'}</div>
+                        ${c.lat && c.lon ? `<a href="https://www.google.com/maps?q=${c.lat},${c.lon}" target="_blank" class="inline-block bg-blue-50 text-blue-800 px-2 py-0.5 rounded text-xs font-semibold hover:bg-blue-100">🗺️ Open Map</a>` : '<span class="text-xs text-gray-400">Map N/A</span>'}
+                    </td>
+                    <td class="border border-gray-300 px-4 py-3 text-sm text-center">${renderThumbnailHtml(c.photoLink)}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('select-all-checkbox').checked = false;
+        }
+
+        function renderMiniMap() {
+            if (mapInstance) mapInstance.remove();
+            let initialLat = currentStartLat || (fetchedCenters.length > 0 ? fetchedCenters[0].lat : 21.2514);
+            let initialLon = currentStartLon || (fetchedCenters.length > 0 ? fetchedCenters[0].lon : 81.6296);
+
+            mapInstance = L.map('mini-map').setView([initialLat, initialLon], 11);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors' }).addTo(mapInstance);
+
+            if (!isNaN(currentStartLat) && !isNaN(currentStartLon)) {
+                L.marker([currentStartLat, currentStartLon], { icon: L.divIcon({className: 'custom-start-marker', html: '🏠', iconSize: [24,24]}) }).addTo(mapInstance).bindPopup("<b>Starting Point</b>");
+            }
+
+            let latLngs = [];
+            if (!isNaN(currentStartLat) && !isNaN(currentStartLon)) latLngs.push([currentStartLat, currentStartLon]);
+
+            fetchedCenters.forEach((c, idx) => {
+                L.marker([c.lat, c.lon]).addTo(mapInstance).bindPopup(`<b>#${idx + 1} - ${c.cscId}</b><br>${c.vleName}<br>${c.block}`);
+                latLngs.push([c.lat, c.lon]);
+            });
+
+            if (latLngs.length > 0) {
+                let polyline = L.polyline(latLngs, {color: 'blue', weight: 4, opacity: 0.7}).addTo(mapInstance);
+                mapInstance.fitBounds(polyline.getBounds(), {padding: [50, 50]});
+            }
+        }
+
+        function openGoogleMapsRouteOverall() {
+            if (fetchedCenters.length === 0) { alert('No centers available!'); return; }
+            let subset = fetchedCenters.slice(0, 15);
+
+            let origin = (!isNaN(currentStartLat) && !isNaN(currentStartLon)) ? `${currentStartLat},${currentStartLon}` : `${subset[0].lat},${subset[0].lon}`;
+            let destination = `${subset[subset.length - 1].lat},${subset[subset.length - 1].lon}`;
+            let waypoints = subset.slice(0, subset.length - 1).map(c => `${c.lat},${c.lon}`).join('|');
+            
+            let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}`;
+            if (waypoints) url += `&waypoints=${waypoints}`;
+            window.open(url, '_blank');
+        }
+
+        function openGoogleMapsRouteSelected() {
+            let checkedCscIds = new Set();
+            document.querySelectorAll('.route-row-checkbox:checked').forEach(cb => {
+                checkedCscIds.add(cb.value);
+            });
+
+            if (checkedCscIds.size === 0) {
+                alert('Please select at least one center for the route!');
+                return;
+            }
+
+            if (checkedCscIds.size > 15) {
+                alert('You can select a maximum of 15 centers!');
+                return;
+            }
+
+            let subset = fetchedCenters.filter(c => checkedCscIds.has(String(c.cscId)));
+
+            if (subset.length === 0) {
+                alert('No valid centers found for the selected criteria!');
+                return;
+            }
+
+            let origin = (!isNaN(currentStartLat) && !isNaN(currentStartLon)) ? `${currentStartLat},${currentStartLon}` : `${subset[0].lat},${subset[0].lon}`;
+            let destination = `${subset[subset.length - 1].lat},${subset[subset.length - 1].lon}`;
+            let waypoints = subset.slice(0, subset.length - 1).map(c => `${c.lat},${c.lon}`).join('|');
+            
+            let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}`;
+            if (waypoints) url += `&waypoints=${waypoints}`;
+            window.open(url, '_blank');
+        }
+
+        function exportQCTableToExcel() {
+            if (!filteredQcCenters || filteredQcCenters.length === 0) { alert('No data available to export!'); return; }
+            let csvRows = ["S.No,District,Block,CSC ID,VLE Name,Mobile No,Address,Priority,Status"];
+            filteredQcCenters.forEach((c, idx) => {
+                csvRows.push([idx + 1, `"${c.district}"`, `"${c.block}"`, `"${c.cscId}"`, `"${c.vleName}"`, `"${c.mobileNo}"`, `"${c.address}"`, `"${c.priority}"`, `"${c.qcStatus}"`].join(","));
+            });
+            let csvContent = "data:text/csv;charset=utf-8," + csvRows.join("\r\n");
+            let encodedUri = encodeURI(csvContent);
+            let link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "QC_Report.csv");
+            document.body.appendChild(link); 
+            link.click(); 
+            document.body.removeChild(link);
+        }
+
+        function exportRouteTableToExcel() {
+            if (!fetchedCenters || fetchedCenters.length === 0) { alert('No data available to export!'); return; }
+            let csvRows = ["S.No,District,Block,CSC ID,VLE Name,Mobile No,Address,Distance"];
+            fetchedCenters.forEach((c, idx) => {
+                csvRows.push([idx + 1, `"${c.district}"`, `"${c.block}"`, `"${c.cscId}"`, `"${c.vleName}"`, `"${c.mobileNo}"`, `"${c.address}"`, `"${c.distance} km"`].join(","));
+            });
+            let csvContent = "data:text/csv;charset=utf-8," + csvRows.join("\r\n");
+            let encodedUri = encodeURI(csvContent);
+            let link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "Route_Plan.csv");
+            document.body.appendChild(link); 
+            link.click(); 
+            document.body.removeChild(link);
+        }
+    </script>
 </body>
 </html>
