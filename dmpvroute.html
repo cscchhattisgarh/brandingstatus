@@ -708,7 +708,17 @@
         }
 
         function normalizeDistrictName(value) {
-            return String(value || '').trim().toLocaleLowerCase('en-IN');
+            const cleaned = String(value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const aliases = {
+                'KORIYA': 'KOREA',
+                'KABIRDHAM': 'KABEERDHAM',
+                'KAWARDHA': 'KABEERDHAM',
+                'KABIRDAM': 'KABEERDHAM',
+                'GAURELLAPENDRAMARWAHI': 'GAURELAPENDRAMARWAHI',
+                'MOHLAMANPURAMBAGARHCHOWKI': 'MOHLAMANPURAMBAGARHCHOUKI',
+                'BINDRANAVAGARHGARIYABAND': 'GARIYABAND'
+            };
+            return aliases[cleaned] || cleaned;
         }
 
         function getPendingDistrictLabel(value) {
