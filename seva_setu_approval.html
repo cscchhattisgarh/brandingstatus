@@ -153,7 +153,7 @@
 <body>
   <main class="page-shell">
     <header class="topbar">
-      <div><p class="eyebrow">CSC &amp; Sewa Setu</p><h1>Branding QC Panel</h1><p>Review uploaded branding photos and record approval decisions.</p></div>
+      <div><p class="eyebrow">Sewa Setu &amp; Center</p><h1>Branding QC Panel</h1><p>Review uploaded branding photos and record approval decisions.</p></div>
       <div class="brand-mark" aria-hidden="true">QC</div>
     </header>
     <nav class="admin-tabs" aria-label="QC panel pages">
@@ -188,7 +188,7 @@
     <section id="summaryPanel" style="display:none" aria-labelledby="summaryTabButton">
       <header class="summary-hero">
         <p class="eyebrow">Branding Progress Summary</p>
-        <h2>CSC &amp; Sewa Setu</h2>
+        <h2>Sewa Setu &amp; Center</h2>
         <p>District-wise status of common branding work</p>
       </header>
       <div class="summary-toolbar">
@@ -425,12 +425,50 @@
       wrap.append(key, val); parent.appendChild(wrap);
     }
 
+    function extractSewaFileId(url) {
+      const s = String(url || '');
+      const m = s.match(/\/d\/([A-Za-z0-9_-]+)/) || s.match(/[?&]id=([A-Za-z0-9_-]+)/);
+      return m ? m[1] : '';
+    }
+
+    function openSewaProxyTab(dataUrl) {
+      const win = window.open('', '_blank');
+      if (!win) return;
+      win.document.open();
+      win.document.write('<!DOCTYPE html><html><head><title>Sewa Setu Photo</title></head><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="' + dataUrl + '" style="max-width:100%;max-height:100vh;object-fit:contain;"></body></html>');
+      win.document.close();
+    }
+
     function makeCard(entry) {
       const card = document.createElement('article'); card.className = 'qc-card';
       const photoWrap = document.createElement('div'); photoWrap.className = 'photo-wrap';
-      if (entry.photoUrl) {
+      const fileId = extractSewaFileId(entry.photoLink || entry.photoUrl);
+      if (fileId) {
+        const img = document.createElement('img');
+        img.alt = 'Branding photo submitted by ' + (entry.vleName || 'VLE');
+        photoWrap.appendChild(img);
+        const placeholder = document.createElement('div'); placeholder.className = 'photo-placeholder'; placeholder.textContent = 'Loading photo securely…';
+        photoWrap.appendChild(placeholder);
+        loadJsonp({ action: 'getPhoto', id: fileId }, function(res) {
+          if (res && res.success && res.dataUrl) {
+            placeholder.remove();
+            img.src = res.dataUrl;
+            const openBtn = document.createElement('button');
+            openBtn.type = 'button'; openBtn.className = 'photo-open'; openBtn.style.border = '0'; openBtn.style.cursor = 'pointer';
+            openBtn.textContent = 'Open original ↗';
+            openBtn.onclick = function() { openSewaProxyTab(res.dataUrl); };
+            photoWrap.appendChild(openBtn);
+          } else {
+            img.remove();
+            placeholder.textContent = 'Photo preview unavailable.';
+          }
+        }, function() {
+          img.remove();
+          placeholder.textContent = 'Photo preview unavailable.';
+        });
+      } else if (entry.photoUrl) {
         const img = document.createElement('img'); img.src = entry.photoUrl; img.alt = 'Branding photo submitted by ' + (entry.vleName || 'VLE'); img.loading = 'lazy';
-        img.onerror = function() { img.remove(); const fallback = document.createElement('div'); fallback.className = 'photo-placeholder'; fallback.textContent = 'Photo preview unavailable. Open the original file instead.'; photoWrap.prepend(fallback); };
+        img.onerror = function() { img.remove(); const fallback = document.createElement('div'); fallback.className = 'photo-placeholder'; fallback.textContent = 'Photo preview unavailable.'; photoWrap.prepend(fallback); };
         photoWrap.appendChild(img);
         const open = document.createElement('a'); open.className = 'photo-open'; open.href = entry.photoLink || entry.photoUrl; open.target = '_blank'; open.rel = 'noopener noreferrer'; open.textContent = 'Open original ↗'; photoWrap.appendChild(open);
       } else {
@@ -575,4 +613,3 @@
   </script>
 </body>
 </html>
-
