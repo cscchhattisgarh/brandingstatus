@@ -460,11 +460,11 @@
             photoWrap.appendChild(openBtn);
           } else {
             img.remove();
-            placeholder.textContent = 'Photo preview unavailable.';
+            placeholder.textContent = (res && res.error) ? ('Photo error: ' + res.error) : 'Photo preview unavailable.';
           }
         }, function() {
           img.remove();
-          placeholder.textContent = 'Photo preview unavailable.';
+          placeholder.textContent = 'Photo preview unavailable (network/script error).';
         });
       } else if (entry.photoUrl) {
         const img = document.createElement('img'); img.src = entry.photoUrl; img.alt = 'Branding photo submitted by ' + (entry.vleName || 'VLE'); img.loading = 'lazy';
