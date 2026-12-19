@@ -129,32 +129,40 @@
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
                     <div class="bg-blue-50/70 p-3 rounded-lg border border-blue-200 border-l-4 border-l-blue-600">
-                        <p class="text-[10px] font-bold text-gray-500 uppercase">Blocked ID (PV)</p>
-                        <h4 id="qc-sum-total" class="text-lg font-bold text-blue-800 mt-0.5">0</h4>
-                    </div>
-                    <div class="bg-indigo-50/70 p-3 rounded-lg border border-indigo-200 border-l-4 border-l-indigo-600">
-                        <p class="text-[10px] font-bold text-gray-500 uppercase">Uploaded</p>
-                        <h4 id="qc-sum-uploaded" class="text-lg font-bold text-indigo-700 mt-0.5">0</h4>
-                    </div>
-                    <div class="bg-green-50/70 p-3 rounded-lg border border-green-200 border-l-4 border-l-green-600">
-                        <p class="text-[10px] font-bold text-gray-500 uppercase">Approved</p>
-                        <h4 id="qc-sum-approved" class="text-lg font-bold text-green-700 mt-0.5">0</h4>
+                        <p class="text-xs font-extrabold text-gray-800 uppercase tracking-wide">Blocked ID (PV)</p>
+                        <h4 id="qc-sum-total" class="text-2xl font-extrabold text-blue-800 mt-1">0</h4>
                     </div>
                     <div class="bg-emerald-50/70 p-3 rounded-lg border border-emerald-200 border-l-4 border-l-emerald-600">
-                        <p class="text-[10px] font-bold text-gray-500 uppercase">PV Done</p>
-                        <h4 id="qc-sum-pvdone" class="text-lg font-bold text-emerald-700 mt-0.5">0</h4>
+                        <p class="text-xs font-extrabold text-gray-800 uppercase tracking-wide">Total PV Done</p>
+                        <h4 id="qc-sum-pvdone" class="text-2xl font-extrabold text-emerald-700 mt-1">0</h4>
+                        <div class="mt-1.5 pt-1.5 border-t border-emerald-200/80 text-[11px] font-bold text-gray-700 space-y-0.5">
+                            <div class="flex justify-between"><span>By DM:</span><span id="qc-sum-pvdone-dm" class="text-emerald-800">0</span></div>
+                            <div class="flex justify-between"><span>By State Emp:</span><span id="qc-sum-pvdone-state" class="text-indigo-700">0</span></div>
+                        </div>
+                    </div>
+                    <div class="bg-teal-50/70 p-3 rounded-lg border border-teal-200 border-l-4 border-l-teal-600">
+                        <p class="text-xs font-extrabold text-gray-800 uppercase tracking-wide">PV Done (Blocked IDs)</p>
+                        <h4 id="qc-sum-pvdone-blocked" class="text-2xl font-extrabold text-teal-700 mt-1">0</h4>
+                        <div class="mt-1.5 pt-1.5 border-t border-teal-200/80 text-[11px] font-bold text-gray-700 space-y-0.5">
+                            <div class="flex justify-between"><span>By DM:</span><span id="qc-sum-pvdone-blocked-dm" class="text-teal-800">0</span></div>
+                            <div class="flex justify-between"><span>By State Emp:</span><span id="qc-sum-pvdone-blocked-state" class="text-indigo-700">0</span></div>
+                        </div>
+                    </div>
+                    <div class="bg-green-50/70 p-3 rounded-lg border border-green-200 border-l-4 border-l-green-600">
+                        <p class="text-xs font-extrabold text-gray-800 uppercase tracking-wide">Approved</p>
+                        <h4 id="qc-sum-approved" class="text-2xl font-extrabold text-green-700 mt-1">0</h4>
                     </div>
                     <div class="bg-amber-50/70 p-3 rounded-lg border border-amber-200 border-l-4 border-l-amber-500">
-                        <p class="text-[10px] font-bold text-gray-500 uppercase">Pending QC</p>
-                        <h4 id="qc-sum-pending" class="text-lg font-bold text-amber-700 mt-0.5">0</h4>
+                        <p class="text-xs font-extrabold text-gray-800 uppercase tracking-wide">Pending QC</p>
+                        <h4 id="qc-sum-pending" class="text-2xl font-extrabold text-amber-700 mt-1">0</h4>
                     </div>
                     <div class="bg-red-50/70 p-3 rounded-lg border border-red-200 border-l-4 border-l-red-600">
-                        <p class="text-[10px] font-bold text-gray-500 uppercase">Rejected</p>
-                        <h4 id="qc-sum-rejected" class="text-lg font-bold text-red-700 mt-0.5">0</h4>
+                        <p class="text-xs font-extrabold text-gray-800 uppercase tracking-wide">Rejected</p>
+                        <h4 id="qc-sum-rejected" class="text-2xl font-extrabold text-red-700 mt-1">0</h4>
                     </div>
                     <div class="bg-purple-50/70 p-3 rounded-lg border border-purple-200 border-l-4 border-l-purple-600">
-                        <p class="text-[10px] font-bold text-gray-500 uppercase">DM Remark</p>
-                        <h4 id="qc-sum-remark" class="text-lg font-bold text-purple-700 mt-0.5">0</h4>
+                        <p class="text-xs font-extrabold text-gray-800 uppercase tracking-wide">DM Remark</p>
+                        <h4 id="qc-sum-remark" class="text-2xl font-extrabold text-purple-700 mt-1">0</h4>
                     </div>
                 </div>
             </div>
@@ -471,27 +479,59 @@
                 </div>
             </div>
 
-            <!-- Summary Cards Grid (5 Cards) -->
-            <div id="summary-cards-container" class="grid grid-cols-1 sm:grid-cols-5 gap-4">
-                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-blue-500">
-                    <p class="text-[11px] font-bold text-gray-500 uppercase">Total Blocked ID for PV</p>
-                    <h3 id="sum-total" class="text-xl font-bold text-gray-800 mt-1">0</h3>
+            <!-- Summary Cards: Row 1 (4 Compact Cards) + Row 2 (2 PV Done Cards with Sub-Heads) -->
+            <div id="summary-cards-container" class="space-y-3">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="bg-white p-3.5 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-blue-600">
+                        <p class="text-[11px] font-bold text-gray-700 uppercase tracking-wider">Total Blocked ID for PV</p>
+                        <h3 id="sum-total" class="text-xl font-extrabold text-blue-700 mt-1">0</h3>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-green-600">
+                        <p class="text-[11px] font-bold text-gray-700 uppercase tracking-wider">Branding Approved</p>
+                        <h3 id="sum-approved" class="text-xl font-extrabold text-green-600 mt-1">0</h3>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-amber-500">
+                        <p class="text-[11px] font-bold text-gray-700 uppercase tracking-wider">Pending for QC</p>
+                        <h3 id="sum-pending" class="text-xl font-extrabold text-amber-600 mt-1">0</h3>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-red-600">
+                        <p class="text-[11px] font-bold text-gray-700 uppercase tracking-wider">Branding Rejected</p>
+                        <h3 id="sum-rejected" class="text-xl font-extrabold text-red-600 mt-1">0</h3>
+                    </div>
                 </div>
-                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-green-500">
-                    <p class="text-[11px] font-bold text-gray-500 uppercase">Branding Approved</p>
-                    <h3 id="sum-approved" class="text-xl font-bold text-green-600 mt-1">0</h3>
-                </div>
-                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-emerald-500">
-                    <p class="text-[11px] font-bold text-gray-500 uppercase">PV Done</p>
-                    <h3 id="sum-pvdone" class="text-xl font-bold text-emerald-600 mt-1">0</h3>
-                </div>
-                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-amber-500">
-                    <p class="text-[11px] font-bold text-gray-500 uppercase">Uploaded but Pending for QC </p>
-                    <h3 id="sum-pending" class="text-xl font-bold text-amber-600 mt-1">0</h3>
-                </div>
-                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-red-500">
-                    <p class="text-[11px] font-bold text-gray-500 uppercase">Branding Rejected</p>
-                    <h3 id="sum-rejected" class="text-xl font-bold text-red-600 mt-1">0</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="bg-white p-3.5 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-emerald-600 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <p class="text-[11px] font-bold text-gray-700 uppercase tracking-wider">Total PV Done</p>
+                            <h3 id="sum-pvdone" class="text-xl font-extrabold text-emerald-600 mt-0.5">0</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="bg-emerald-50 border border-emerald-100 px-3 py-1.5 rounded-lg text-center min-w-[110px]">
+                                <span class="block text-[10px] font-bold text-emerald-700 uppercase">Total PV by DM</span>
+                                <span id="sum-pvdone-dm" class="text-sm font-extrabold text-emerald-900">0</span>
+                            </div>
+                            <div class="bg-indigo-50 border border-indigo-100 px-3 py-1.5 rounded-lg text-center min-w-[125px]">
+                                <span class="block text-[10px] font-bold text-indigo-700 uppercase">Total PV by State Emp</span>
+                                <span id="sum-pvdone-state" class="text-sm font-extrabold text-indigo-900">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-teal-600 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <p class="text-[11px] font-bold text-gray-700 uppercase tracking-wider">Total PV Done of Blocked IDs</p>
+                            <h3 id="sum-pvdone-blocked" class="text-xl font-extrabold text-teal-600 mt-0.5">0</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="bg-teal-50 border border-teal-100 px-3 py-1.5 rounded-lg text-center min-w-[110px]">
+                                <span class="block text-[10px] font-bold text-teal-700 uppercase">Total PV by DM</span>
+                                <span id="sum-pvdone-blocked-dm" class="text-sm font-extrabold text-teal-900">0</span>
+                            </div>
+                            <div class="bg-indigo-50 border border-indigo-100 px-3 py-1.5 rounded-lg text-center min-w-[125px]">
+                                <span class="block text-[10px] font-bold text-indigo-700 uppercase">Total PV by State Emp</span>
+                                <span id="sum-pvdone-blocked-state" class="text-sm font-extrabold text-indigo-900">0</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -507,8 +547,8 @@
                             <tr class="bg-gray-200 text-gray-700 uppercase tracking-wider select-none">
                                 <th rowspan="2" class="border border-gray-300 px-3 py-3 text-center align-middle cursor-pointer hover:bg-gray-300" onclick="sortSummaryTable('srNo')"># ↕</th>
                                 <th rowspan="2" class="border border-gray-300 px-3 py-3 align-middle cursor-pointer hover:bg-gray-300" onclick="sortSummaryTable('district')">District Name ↕</th>
-                                <th colspan="5" class="border border-gray-300 px-3 py-2 text-center bg-blue-100 text-blue-900">PV Target vs PV Done Summary</th>
-                                <th colspan="5" class="border border-gray-300 px-3 py-2 text-center bg-emerald-100 text-emerald-900">Branding and QC Status Summary</th>
+                                <th colspan="6" class="border border-gray-300 px-3 py-2 text-center bg-blue-100 text-blue-900">PV Target vs PV Done Summary</th>
+                                <th colspan="4" class="border border-gray-300 px-3 py-2 text-center bg-emerald-100 text-emerald-900">Branding and QC Status Summary</th>
                             </tr>
                             <tr class="bg-gray-100 text-gray-700 uppercase tracking-wider select-none">
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('uniqueCscPv')">Total CSC ID for PV ↕</th>
@@ -516,10 +556,10 @@
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('totalPriority1')">Total Priority 1 ↕</th>
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('totalPriority2')">Total Priority 2 ↕</th>
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center bg-blue-50 text-blue-900" onclick="sortSummaryTable('pvDone')">Total PV Done ↕</th>
-                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('uploaded')">Unique Branding Uploaded ↕</th>
-                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('approved')">Unique Approved ↕</th>
-                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('pending')">Unique Pending QC ↕</th>
-                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('rejected')">Unique Rejected ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center bg-teal-50 text-teal-900" onclick="sortSummaryTable('pvDoneBlocked')">Total PV Done of Blocked IDs ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('approved')">Branding Approved ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('pending')">Branding Pending for QC ↕</th>
+                                <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center" onclick="sortSummaryTable('rejected')">Branding Rejected ↕</th>
                                 <th class="border border-gray-300 px-3 py-3 cursor-pointer hover:bg-gray-300 text-center bg-purple-50 text-purple-900" onclick="sortSummaryTable('dmRemarkCount')">DM Remark ↕</th>
                             </tr>
                         </thead>
@@ -1065,14 +1105,17 @@
             let stats = null;
 
             if (selectedDist === 'ALL') {
-                const uploadedSum = summaryDataList.reduce((acc, item) => acc + Number(item.uploaded || 0), 0);
                 const remarkSum = summaryDataList.reduce((acc, item) => acc + Number(item.dmRemarkCount || 0), 0);
                 const t = summaryTotalsCache || {};
                 stats = {
                     uniqueCscPv: t.total || 0,
-                    uploaded: uploadedSum,
-                    approved: t.approved || 0,
                     pvDone: t.pvDone || 0,
+                    pvDoneByDm: t.pvDoneByDm || 0,
+                    pvDoneByStateEmp: t.pvDoneByStateEmp || 0,
+                    pvDoneBlocked: t.pvDoneBlocked || 0,
+                    pvDoneBlockedByDm: t.pvDoneBlockedByDm || 0,
+                    pvDoneBlockedByState: t.pvDoneBlockedByState || 0,
+                    approved: t.approved || 0,
                     pending: t.pending || 0,
                     rejected: t.rejected || 0,
                     dmRemarkCount: remarkSum
@@ -1081,14 +1124,26 @@
             } else {
                 const normTarget = normalizeDistrictName(selectedDist);
                 const found = summaryDataList.find(item => normalizeDistrictName(item.district) === normTarget);
-                stats = found || { uniqueCscPv: 0, uploaded: 0, approved: 0, pvDone: 0, pending: 0, rejected: 0, dmRemarkCount: 0 };
+                stats = found ? {
+                    ...found,
+                    pvDoneByDm: found.pvDone || 0,
+                    pvDoneByStateEmp: 0
+                } : {
+                    uniqueCscPv: 0, pvDone: 0, pvDoneByDm: 0, pvDoneByStateEmp: 0,
+                    pvDoneBlocked: 0, pvDoneBlockedByDm: 0, pvDoneBlockedByState: 0,
+                    approved: 0, pending: 0, rejected: 0, dmRemarkCount: 0
+                };
                 if (titleEl) titleEl.textContent = `📊 ${found ? found.district : selectedDist} — District Summary`;
             }
 
             document.getElementById('qc-sum-total').innerText = stats.uniqueCscPv || 0;
-            document.getElementById('qc-sum-uploaded').innerText = stats.uploaded || 0;
-            document.getElementById('qc-sum-approved').innerText = stats.approved || 0;
             document.getElementById('qc-sum-pvdone').innerText = stats.pvDone || 0;
+            document.getElementById('qc-sum-pvdone-dm').innerText = stats.pvDoneByDm || 0;
+            document.getElementById('qc-sum-pvdone-state').innerText = stats.pvDoneByStateEmp || 0;
+            document.getElementById('qc-sum-pvdone-blocked').innerText = stats.pvDoneBlocked || 0;
+            document.getElementById('qc-sum-pvdone-blocked-dm').innerText = stats.pvDoneBlockedByDm || 0;
+            document.getElementById('qc-sum-pvdone-blocked-state').innerText = stats.pvDoneBlockedByState || 0;
+            document.getElementById('qc-sum-approved').innerText = stats.approved || 0;
             document.getElementById('qc-sum-pending').innerText = stats.pending || 0;
             document.getElementById('qc-sum-rejected').innerText = stats.rejected || 0;
             document.getElementById('qc-sum-remark').innerText = stats.dmRemarkCount || 0;
@@ -1112,6 +1167,11 @@
                         document.getElementById('sum-total').innerText = result.totals.total || 0;
                         document.getElementById('sum-approved').innerText = result.totals.approved || 0;
                         document.getElementById('sum-pvdone').innerText = result.totals.pvDone || 0;
+                        document.getElementById('sum-pvdone-dm').innerText = result.totals.pvDoneByDm || 0;
+                        document.getElementById('sum-pvdone-state').innerText = result.totals.pvDoneByStateEmp || 0;
+                        document.getElementById('sum-pvdone-blocked').innerText = result.totals.pvDoneBlocked || 0;
+                        document.getElementById('sum-pvdone-blocked-dm').innerText = result.totals.pvDoneBlockedByDm || 0;
+                        document.getElementById('sum-pvdone-blocked-state').innerText = result.totals.pvDoneBlockedByState || 0;
                         document.getElementById('sum-pending').innerText = result.totals.pending || 0;
                         document.getElementById('sum-rejected').innerText = result.totals.rejected || 0;
                     }
@@ -1149,7 +1209,7 @@
                     <td class="border border-gray-300 px-3 py-2.5 text-center text-gray-700">${item.totalPriority1 || 0}</td>
                     <td class="border border-gray-300 px-3 py-2.5 text-center text-gray-700">${item.totalPriority2 || 0}</td>
                     <td class="border border-gray-300 px-3 py-2.5 text-center font-bold text-blue-700 bg-blue-50/50 text-sm">${item.pvDone || 0}</td>
-                    <td class="border border-gray-300 px-3 py-2.5 text-center text-indigo-600">${item.uploaded || 0}</td>
+                    <td class="border border-gray-300 px-3 py-2.5 text-center font-bold text-teal-700 bg-teal-50/50 text-sm">${item.pvDoneBlocked || 0}</td>
                     <td class="border border-gray-300 px-3 py-2.5 text-center text-green-600 font-semibold">${item.approved || 0}</td>
                     <td class="border border-gray-300 px-3 py-2.5 text-center text-amber-600 font-semibold">${item.pending || 0}</td>
                     <td class="border border-gray-300 px-3 py-2.5 text-center text-red-600 font-semibold">${item.rejected || 0}</td>
@@ -1230,7 +1290,7 @@
                 'Total Priority 1': Number(item.totalPriority1 || 0),
                 'Total Priority 2': Number(item.totalPriority2 || 0),
                 'Total PV Done': Number(item.pvDone || 0),
-                'Unique Branding Uploaded': Number(item.uploaded || 0),
+                'Total PV Done of Blocked IDs': Number(item.pvDoneBlocked || 0),
                 'Unique Approved': Number(item.approved || 0),
                 'Unique Pending QC': Number(item.pending || 0),
                 'Unique Rejected': Number(item.rejected || 0),
