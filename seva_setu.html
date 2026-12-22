@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sewa Setu & Center Branding Form</title>
+  <title>Sewa Setu & Center Branding Portal</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
-    * { font-family: 'Poppins', sans-serif; }
+    * { font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif; }
     body {
       background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
       min-height: 100vh;
@@ -171,12 +171,12 @@
   <section id="uploadPanel" class="tab-panel">
  
   <div id="cscGate" class="csc-gate">
-    <h3>CSC ID Verification</h3>
-    <p>Form bharne se pehle apna CSC ID verify karein.</p>
+    <h3>CSC ID सत्यापन (Verification)</h3>
+    <p>फ़ॉर्म भरने से पहले अपनी CSC ID सत्यापित करें।</p>
     <label for="cscGateInput" class="form-label">CSC ID *</label>
-    <input type="text" id="cscGateInput" class="form-control" autocomplete="off" required placeholder="Enter CSC ID">
-    <button type="button" id="cscNextButton" class="btn btn-submit" onclick="checkCscEligibilityFromPage()">Next</button>
-    <p class="csc-gate-note">Agar pehle submission approve ya review ke liye pending hai, to dobara upload nahi kar sakte.</p>
+    <input type="text" id="cscGateInput" class="form-control" autocomplete="off" required placeholder="अपनी CSC ID दर्ज करें">
+    <button type="button" id="cscNextButton" class="btn btn-submit" onclick="checkCscEligibilityFromPage()">आगे बढ़ें (Next)</button>
+    <p class="csc-gate-note">यदि आपका पिछला आवेदन स्वीकृत (Approved) या समीक्षा के लिए लंबित (Pending) है, तो आप दोबारा फोटो अपलोड नहीं कर सकते।</p>
   </div>
 
   <div id="uploadFormArea" style="display:none">
@@ -247,19 +247,11 @@
       <input type="hidden" name="cscId" id="cscId">
       <div class="col-md-6">
         <label class="form-label">Sewa Setu ID *</label>
-        <input type="text" class="form-control" name="sewaSetuId" required placeholder="Enter Sewa Setu ID">
+        <input type="text" class="form-control" name="sewaSetuId" required placeholder="Sewa Setu ID दर्ज करें">
       </div>
-      <div class="col-md-4">
+      <div class="col-md-6">
         <label class="form-label">VLE Name *</label>
-        <input type="text" class="form-control" name="vleName" required placeholder="Full Name">
-      </div>
-      <div class="col-md-4">
-        <label class="form-label">Mobile Number *</label>
-        <input type="tel" pattern="[0-9]{10}" class="form-control" name="mobileNumber" required placeholder="10 Digit Mobile">
-      </div>
-      <div class="col-md-4">
-        <label class="form-label">Email ID *</label>
-        <input type="email" class="form-control" name="emailId" required placeholder="Email Address">
+        <input type="text" class="form-control" name="vleName" required placeholder="पूरा नाम दर्ज करें">
       </div>
     </div>
 
@@ -290,7 +282,7 @@
       <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin:0;font-weight:500;">
         <input type="checkbox" id="dpdpConsent" name="dpdpConsent" value="DPDP-v1.0" required style="margin-top:3px;width:16px;height:16px;flex-shrink:0;">
         <span>
-          <strong>सहमति एवं गोपनीयता सूचना:</strong> मैं स्वेच्छा से इस ब्रांडिंग सत्यापन के लिए अपना आवश्यक डेटा (CSC ID, नाम, मोबाइल, ईमेल, GPS व फोटो) प्रदान करने की सहमति देता/देती हूँ। यह जानकारी केवल निर्धारित सर्वे व निगरानी के उद्देश्य से उपयोग होगी और उद्देश्य पूरा होने पर हटा दी जाएगी।<br>
+          <strong>सहमति एवं गोपनीयता सूचना:</strong> मैं स्वेच्छा से इस ब्रांडिंग सत्यापन के लिए अपना आवश्यक डेटा (CSC ID, नाम, GPS व फोटो) प्रदान करने की सहमति देता/देती हूँ। यह जानकारी केवल निर्धारित सर्वे व निगरानी के उद्देश्य से उपयोग होगी और उद्देश्य पूरा होने पर हटा दी जाएगी।<br>
           <span style="color:#475569;">I voluntarily consent to share my required details for Sewa Setu branding verification only. For consent withdrawal, correction, or erasure, please contact the designated State Operations Team / Grievance Officer.</span>
         </span>
       </label>
@@ -307,30 +299,30 @@
     <div class="csc-check-card">
       <div id="cscCheckSpinner" class="csc-check-spinner" aria-hidden="true"></div>
       <div id="cscCheckIcon" class="csc-check-icon" style="display:none" aria-hidden="true"></div>
-      <h3 id="cscCheckTitle">Checking CSC ID…</h3>
-      <p id="cscCheckMessage">Previous upload status check ho raha hai. Please wait.</p>
-      <button id="cscCheckAction" type="button" style="display:none" onclick="handleCscCheckAction()">Continue</button>
+      <h3 id="cscCheckTitle">CSC ID की जांच हो रही है…</h3>
+      <p id="cscCheckMessage">पिछले अपलोड की स्थिति की जांच हो रही है। कृपया प्रतीक्षा करें।</p>
+      <button id="cscCheckAction" type="button" style="display:none" onclick="handleCscCheckAction()">आगे बढ़ें</button>
     </div>
   </div>
 
   <section id="approvalPanel" class="tab-panel" style="display:none" role="tabpanel" aria-labelledby="approvalTabButton">
-    <div class="section-title">Branding Approval Status</div>
+    <div class="section-title">ब्रांडिंग अनुमोदन स्थिति (Approval Status)</div>
     <div class="approval-card">
-      <p class="approval-hint mb-3">Apne registered mobile number ya CSC ID se latest branding approval status check karein.</p>
+      <p class="approval-hint mb-3">अपनी पंजीकृत CSC ID या मोबाइल नंबर से नवीनतम ब्रांडिंग अनुमोदन स्थिति की जांच करें।</p>
       <form id="approvalForm" onsubmit="checkApprovalStatusFromPage(); return false;">
         <div class="mb-3">
-          <label for="approvalLookupType" class="form-label">Search by *</label>
+          <label for="approvalLookupType" class="form-label">खोजने का माध्यम *</label>
           <select id="approvalLookupType" class="form-select" required onchange="updateApprovalInput()">
-            <option value="mobile">Mobile Number</option>
             <option value="csc">CSC ID</option>
+            <option value="mobile">Mobile Number</option>
           </select>
         </div>
         <div class="mb-3">
-          <label for="approvalLookupValue" id="approvalLookupLabel" class="form-label">Mobile Number *</label>
-          <input type="text" id="approvalLookupValue" class="form-control" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="Enter registered mobile number" required>
-          <div id="approvalLookupHint" class="approval-hint mt-1">10 digit registered mobile number daalein.</div>
+          <label for="approvalLookupValue" id="approvalLookupLabel" class="form-label">CSC ID *</label>
+          <input type="text" id="approvalLookupValue" class="form-control" inputmode="text" autocomplete="off" maxlength="40" placeholder="अपनी CSC ID दर्ज करें" required>
+          <div id="approvalLookupHint" class="approval-hint mt-1">वही CSC ID दर्ज करें जो आपने अपलोड फ़ॉर्म में दी थी।</div>
         </div>
-        <button type="submit" id="approvalCheckButton" class="btn btn-submit">Check Status</button>
+        <button type="submit" id="approvalCheckButton" class="btn btn-submit">स्थिति जांचें (Check Status)</button>
       </form>
       <div id="approvalResult" class="approval-result" role="status" aria-live="polite"></div>
     </div>
@@ -355,8 +347,8 @@
     document.getElementById('cscCheckModal').classList.add('open');
     document.getElementById('cscCheckSpinner').style.display = 'block';
     document.getElementById('cscCheckIcon').style.display = 'none';
-    document.getElementById('cscCheckTitle').textContent = 'Checking CSC ID…';
-    document.getElementById('cscCheckMessage').textContent = 'Previous upload status check ho raha hai. Please wait.';
+    document.getElementById('cscCheckTitle').textContent = 'CSC ID की जांच हो रही है…';
+    document.getElementById('cscCheckMessage').textContent = 'पिछले अपलोड की स्थिति की जांच हो रही है। कृपया प्रतीक्षा करें।';
     document.getElementById('cscCheckAction').style.display = 'none';
     loadBackendJsonp({ action: 'cscEligible', cscId: cscId }, function(result) {
       nextButton.disabled = false;
@@ -369,16 +361,16 @@
         verifiedCscId = cscId;
         cscCheckCanContinue = true;
         icon.className = 'csc-check-icon ok'; icon.textContent = '✓';
-        document.getElementById('cscCheckTitle').textContent = 'CSC ID verified';
-        document.getElementById('cscCheckMessage').textContent = result.reason === 'rejected' ? 'Pichla submission reject hua tha. Aap correction ke baad dobara upload kar sakte hain.' : 'Is CSC ID se pehle upload nahi mila. Aap form bhar sakte hain.';
-        action.textContent = 'Continue to Form';
+        document.getElementById('cscCheckTitle').textContent = 'CSC ID सत्यापित हुई';
+        document.getElementById('cscCheckMessage').textContent = result.reason === 'rejected' ? 'पिछला आवेदन अस्वीकृत (Rejected) हुआ था। आप सुधार के बाद दोबारा अपलोड कर सकते हैं।' : 'इस CSC ID से पहले कोई अपलोड नहीं मिला। आप फ़ॉर्म भर सकते हैं।';
+        action.textContent = 'फ़ॉर्म पर जाएं';
       } else {
         cscCheckCanContinue = false;
         icon.className = 'csc-check-icon no'; icon.textContent = '!';
-        document.getElementById('cscCheckTitle').textContent = result && result.error ? 'Check nahi ho saka' : 'Duplicate upload blocked';
+        document.getElementById('cscCheckTitle').textContent = result && result.error ? 'जांच नहीं हो सकी' : 'दोबारा अपलोड अवरुद्ध';
         const status = result && result.status ? result.status : 'Pending';
-        document.getElementById('cscCheckMessage').textContent = result && result.error ? result.error : 'Is CSC ID ka latest status ' + status + ' hai. Is status par dobara upload allow nahi hai.';
-        action.textContent = 'Close';
+        document.getElementById('cscCheckMessage').textContent = result && result.error ? result.error : 'इस CSC ID की वर्तमान स्थिति ' + status + ' है। इस स्थिति में दोबारा अपलोड की अनुमति नहीं है।';
+        action.textContent = 'बंद करें';
       }
     }, function() {
       nextButton.disabled = false;
@@ -386,9 +378,9 @@
       document.getElementById('cscCheckIcon').style.display = 'grid';
       document.getElementById('cscCheckIcon').className = 'csc-check-icon no';
       document.getElementById('cscCheckIcon').textContent = '!';
-      document.getElementById('cscCheckTitle').textContent = 'Check nahi ho saka';
-      document.getElementById('cscCheckMessage').textContent = 'Backend se response nahi mila. Network check karke dobara try karein.';
-      document.getElementById('cscCheckAction').textContent = 'Close';
+      document.getElementById('cscCheckTitle').textContent = 'जांच नहीं हो सकी';
+      document.getElementById('cscCheckMessage').textContent = 'सर्वर से प्रतिक्रिया नहीं मिली। कृपया नेटवर्क जांच कर दोबारा प्रयास करें।';
+      document.getElementById('cscCheckAction').textContent = 'बंद करें';
       document.getElementById('cscCheckAction').style.display = 'inline-block';
       cscCheckCanContinue = false;
     });
@@ -420,11 +412,11 @@
   function updateApprovalInput() {
     const isMobile = document.getElementById('approvalLookupType').value === 'mobile';
     document.getElementById('approvalLookupLabel').innerText = isMobile ? 'Mobile Number *' : 'CSC ID *';
-    document.getElementById('approvalLookupValue').placeholder = isMobile ? 'Enter registered mobile number' : 'Enter CSC ID';
+    document.getElementById('approvalLookupValue').placeholder = isMobile ? 'पंजीकृत मोबाइल नंबर दर्ज करें' : 'अपनी CSC ID दर्ज करें';
     document.getElementById('approvalLookupValue').inputMode = isMobile ? 'numeric' : 'text';
     document.getElementById('approvalLookupValue').maxLength = isMobile ? 13 : 40;
     document.getElementById('approvalLookupValue').autocomplete = isMobile ? 'tel' : 'off';
-    document.getElementById('approvalLookupHint').innerText = isMobile ? '10 digit registered mobile number daalein.' : 'Wahi CSC ID daalein jo upload form mein diya tha.';
+    document.getElementById('approvalLookupHint').innerText = isMobile ? '10 अंकों का पंजीकृत मोबाइल नंबर दर्ज करें।' : 'वही CSC ID दर्ज करें जो आपने अपलोड फ़ॉर्म में दी थी।';
   }
 
   function checkApprovalStatusFromPage() {
@@ -434,21 +426,21 @@
     const button = document.getElementById('approvalCheckButton');
     const resultBox = document.getElementById('approvalResult');
     if (type === 'mobile' && !/^\+?[0-9\s()-]{10,13}$/.test(value)) {
-      input.setCustomValidity('10 digit valid mobile number daalein.');
+      input.setCustomValidity('कृपया 10 अंकों का मान्य मोबाइल नंबर दर्ज करें।');
       input.reportValidity();
       input.setCustomValidity('');
       return;
     }
     resultBox.className = 'approval-result neutral';
-    resultBox.textContent = 'Status check ho raha hai...';
+    resultBox.textContent = 'स्थिति की जांच हो रही है...';
     button.disabled = true;
-    button.innerText = 'Checking...';
+    button.innerText = 'जांच हो रही है...';
     loadBackendJsonp({ action: 'approval', type: type, value: value }, function(data) {
       button.disabled = false;
-      button.innerText = 'Check Status';
+      button.innerText = 'स्थिति जांचें (Check Status)';
       if (data && data.error) {
         resultBox.className = 'approval-result neutral';
-        resultBox.textContent = 'Status check nahi ho saka. Thodi der baad try karein.';
+        resultBox.textContent = 'स्थिति की जांच नहीं हो सकी। कृपया थोड़ी देर बाद प्रयास करें।';
       } else if (data && data.found) {
         const status = String(data.status || 'Pending').trim();
         const isApproved = status.toLowerCase() === 'approved';
@@ -484,13 +476,13 @@
         resultBox.appendChild(table);
       } else {
         resultBox.className = 'approval-result neutral';
-        resultBox.textContent = 'Is detail se koi branding submission nahi mila. Mobile number ya CSC ID dobara check karein.';
+        resultBox.textContent = 'इस विवरण से कोई ब्रांडिंग आवेदन नहीं मिला। कृपया CSC ID या मोबाइल नंबर दोबारा जांचें।';
       }
     }, function() {
       button.disabled = false;
-      button.innerText = 'Check Status';
+      button.innerText = 'स्थिति जांचें (Check Status)';
       resultBox.className = 'approval-result neutral';
-      resultBox.textContent = 'Backend se status response nahi mila. Thodi der baad try karein.';
+      resultBox.textContent = 'सर्वर से स्थिति प्राप्त नहीं हुई। कृपया थोड़ी देर बाद प्रयास करें।';
     });
   }
 
@@ -544,13 +536,13 @@
       if (data && data.ready && data.result) {
         handleSubmissionResult(data.result);
       } else if (Date.now() >= deadline) {
-        handleSubmissionResult({ success: false, message: 'Submission ka response nahi mila. Sheet mein entry check karke hi dobara submit karein.' });
+        handleSubmissionResult({ success: false, message: 'आवेदन की प्रतिक्रिया प्राप्त नहीं हुई। कृपया दोबारा सबमिट करने से पहले अपनी स्थिति की जांच अवश्य करें।' });
       } else {
         setTimeout(function() { pollSubmissionResult(requestId, deadline); }, 2000);
       }
     }, function() {
       if (Date.now() >= deadline) {
-        handleSubmissionResult({ success: false, message: 'Backend se response nahi mila. Sheet mein entry check karke hi dobara submit karein.' });
+        handleSubmissionResult({ success: false, message: 'सर्वर से प्रतिक्रिया प्राप्त नहीं हुई। कृपया दोबारा सबमिट करने से पहले अपनी स्थिति की जांच अवश्य करें।' });
       } else {
         setTimeout(function() { pollSubmissionResult(requestId, deadline); }, 3000);
       }
@@ -564,20 +556,20 @@
         document.getElementById('loadingSpinner').style.display = 'none';
         document.getElementById('brandingForm').style.display = 'block';
       } else {
-        document.getElementById('loadingSpinner').innerText = 'Master data load nahi ho saka: ' + ((res && res.error) || 'Unknown error');
+        document.getElementById('loadingSpinner').innerText = 'मास्टर डेटा लोड नहीं हो सका: ' + ((res && res.error) || 'Unknown error');
       }
     }, function() {
-      document.getElementById('loadingSpinner').innerText = 'Backend se master data load nahi ho saka. Refresh karke dobara try karein.';
+      document.getElementById('loadingSpinner').innerText = 'सर्वर से मास्टर डेटा लोड नहीं हो सका। कृपया पेज रिफ्रेश करके दोबारा प्रयास करें।';
     });
   }
 
   function compressPhoto(file) {
     return new Promise(function(resolve, reject) {
       const reader = new FileReader();
-      reader.onerror = function() { reject(new Error('Photo read nahi ho paya.')); };
+      reader.onerror = function() { reject(new Error('फोटो पढ़ा नहीं जा सका। कृपया दूसरी फोटो चुनें।')); };
       reader.onload = function() {
         const image = new Image();
-        image.onerror = function() { reject(new Error('Photo open nahi ho paya.')); };
+        image.onerror = function() { reject(new Error('फोटो खोला नहीं जा सका। कृपया मान्य इमेज चुनें।')); };
         image.onload = function() {
           const maxSide = 1400;
           const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
@@ -692,7 +684,7 @@ async function handleFormSubmit(form) {
     const file = form.elements.photoFile.files[0];
     if (!file) return;
     btn.disabled = true;
-    btn.innerText = 'Photo prepare ho rahi hai...';
+    btn.innerText = 'फोटो तैयार की जा रही है...';
     msg.innerText = '';
     try {
       const photoData = await compressPhoto(file);
@@ -722,7 +714,7 @@ async function handleFormSubmit(form) {
       postForm.remove();
       pollSubmissionResult(pendingRequestId, Date.now() + 60000);
       submitTimer = setTimeout(function() {
-        handleSubmissionResult({ success: false, message: 'Submission ka response nahi mila. Sheet mein entry check karke hi dobara submit karein.' });
+        handleSubmissionResult({ success: false, message: 'आवेदन की प्रतिक्रिया प्राप्त नहीं हुई। कृपया दोबारा सबमिट करने से पहले अपनी स्थिति की जांच अवश्य करें।' });
       }, 60000);
     } catch (error) {
       btn.disabled = false;
