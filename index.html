@@ -95,39 +95,6 @@
                         <label class="block text-gray-700 font-medium mb-1">District <span class="text-red-500">*</span></label>
                         <select id="district" disabled required onchange="loadBlocks()" class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-gray-100 cursor-not-allowed focus:outline-none">
                             <option value="">Select District</option>
-                            <option value="Balod">Balod</option>
-                            <option value="Baloda Bazar">Baloda Bazar</option>
-                            <option value="Balrampur">Balrampur</option>
-                            <option value="Bastar">Bastar</option>
-                            <option value="Bemetara">Bemetara</option>
-                            <option value="Bijapur">Bijapur</option>
-                            <option value="Bilaspur">Bilaspur</option>
-                            <option value="Dantewada">Dantewada</option>
-                            <option value="Dhamtari">Dhamtari</option>
-                            <option value="Durg">Durg</option>
-                            <option value="Gariyaband">Gariyaband</option>
-                            <option value="Gaurella-Pendra-Marwahi">Gaurella-Pendra-Marwahi</option>
-                            <option value="Janjgir-Champa">Janjgir-Champa</option>
-                            <option value="Jashpur">Jashpur</option>
-                            <option value="Kabirdham">Kabirdham</option>
-                            <option value="Kanker">Kanker</option>
-                            <option value="Khairagarh Chhuikhadan Gandai">Khairagarh Chhuikhadan Gandai</option>
-                            <option value="Kondagaon">Kondagaon</option>
-                            <option value="Korba">Korba</option>
-                            <option value="Koriya">Koriya</option>
-                            <option value="Mahasamund">Mahasamund</option>
-                            <option value="Manendragarh-Chirmiri-Bharatpur">Manendragarh-Chirmiri-Bharatpur</option>
-                            <option value="Mohla Manpur Ambagarh Chowki">Mohla Manpur Ambagarh Chowki</option>
-                            <option value="Mungeli">Mungeli</option>
-                            <option value="Narayanpur">Narayanpur</option>
-                            <option value="Raigarh">Raigarh</option>
-                            <option value="Raipur">Raipur</option>
-                            <option value="Rajnandgaon">Rajnandgaon</option>
-                            <option value="Sakti">Sakti</option>
-                            <option value="Sarangarh Bilaigarh">Sarangarh Bilaigarh</option>
-                            <option value="Sukma">Sukma</option>
-                            <option value="Surajpur">Surajpur</option>
-                            <option value="Surguja">Surguja</option>
                         </select>
                     </div>
 
@@ -315,42 +282,29 @@
     <script>
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzCIVhYltXttOFEVta3MGprydflFx1yosaEYgYB7ujuaBsd5s7zNnnPAhFeSc2F4gYz/exec";
 
-        const blockData = {
-    "Balod": ["BALOD", "DONDI", "DONDI LUHARA", "GUNDERDEHI", "GURUR"],
-    "Baloda Bazar": ["BALODA BAZAR", "BHATAPARA", "KASDOL", "PALARI", "SIMGA"],
-    "Balrampur": ["BALRAMPUR", "RAJPUR", "RAMANUJGANJ", "SAMRI(KUSMI)", "SHANKARGARH", "WADRAFNAGAR"],
-    "Bastar": ["BAKAVAND", "BASTANAR", "BASTAR", "DARBHA", "JAGDALPUR", "LOHANDIGUDA", "TOKAPAL"],
-    "Bemetara": ["BEMETARA", "BERLA", "NAWAGARH - B", "SAJA", "THANAKHAMRIA"],
-    "Bijapur": ["BHAIRAMGARH", "BHOPALPATTNAM", "BIJAPUR", "USUR"],
-    "Bilaspur": ["BILHA", "KOTA", "MASTURI", "TAKHATPUR"],
-    "Dantewada": ["BADE BACHELI", "DANTEWADA", "GIDAM", "KATEKALYAN", "KUAKONDA"],
-    "Dhamtari": ["DHAMTARI", "KURUD", "MAGARLOD", "NAGRI"],
-    "Durg": ["DHAMDHA", "DURG", "PATAN"],
-    "Gariyaband": ["BINDRANAVAGARH(GARIYAYBAND)", "CHHURA", "DEOBHOG", "MAINPUR", "RAJIM"],
-    "Gaurella-Pendra-Marwahi": ["MARWAHI", "PENDRA", "PENDRA ROAD GORELLA"],
-    "Janjgir-Champa": ["AKALTARA", "BALODA", "BAMHINDIH", "NAWAGARH - J", "PAMGARH"],
-    "Jashpur": ["BAGICHA", "DULDULA", "FARSABAHAR", "JASHPUR", "KANSABEL", "KUNKURI", "MANORA", "PATTHALGAON"],
-    "Kabirdham": ["BODLA", "KAWARDHA", "PANDARIYA", "SAHASPUR LOHARA"],
-    "Kanker": ["ANTAGARH", "BHANUPRATAPPUR", "CHARAMA", "DURGKONDAL", "KANKER", "KOYALIBEDA", "NARHARPUR", "PAKHANJUR"],
-    "Khairagarh Chhuikhadan Gandai": ["CHHUIKHADAN", "GANDAI", "KHAIRAGARH"],
-    "Kondagaon": ["BADE RAJPUR", "FARASGAON", "KESKAL", "KONDAGAON", "MAKDI"],
-    "Korba": ["KARTALA", "KATGHORA", "KORBA", "PALI", "POUNDI-UPRODA"],
-    "Koriya": ["BAIKUNTHPUR", "SONHAT"],
-    "Mahasamund": ["BAGBAHRA", "BASNA", "KOMAKHAN", "MAHASAMUND", "PITHORA", "SARAIPALI"],
-    "Manendragarh-Chirmiri-Bharatpur": ["BHARATPUR", "KHADGANVA", "MANENDRAGARH"],
-    "Mohla Manpur Ambagarh Chowki": ["AMBAGARH", "MANPUR", "MOHLA"],
-    "Mungeli": ["LORMI", "MUNGELI", "PATHARIYA"],
-    "Narayanpur": ["NARAYANPUR", "ORCHHA"],
-    "Raigarh": ["GHARGHODA", "KHARSIA", "LAILUNGA", "PUSOUR", "RAIGARH", "TAMNAR", "UDAIPUR (DHARAMJAIGARH)"],
-    "Raipur": ["ABHANPUR", "ARANG", "DHARSIWA", "TILDA"],
-    "Rajnandgaon": ["CHHURIYA", "DONGARGAON", "DONGARGARH", "RAJNANDGAON"],
-    "Sakti": ["DABHARA", "JAIJAIPUR", "MALKHARODA", "SAKTI"],
-    "Sarangarh Bilaigarh": ["BARAMKELA", "BILAIGARH", "SARANGARH"],
-    "Sukma": ["CHHINDGARH", "KONTA", "SUKMA"],
-    "Surajpur": ["BHAIYATHAN", "ODAGI", "PRATAPPUR", "PREMNAGAR", "RAMANUJNAGAR", "SURAJPUR"],
-    "Surguja": ["AMBIKAPUR", "BATOULI", "LAKHANPUR", "LUNDRA", "MAINPAT", "SITAPUR", "UDAYPUR"]
-};
+        let blockData = {};
+
+        async function loadMasterGeoDropdowns() {
+            try {
+                const res = await fetch(`${WEB_APP_URL}?action=getMasterGeo`);
+                const data = await res.json();
+                if (data && data.success && Array.isArray(data.districts)) {
+                    blockData = data.blockMap || {};
+                    const distSel = document.getElementById('district');
+                    if (distSel) {
+                        const prev = distSel.value;
+                        distSel.innerHTML = '<option value="">Select District</option>' +
+                            data.districts.map(d => `<option value="${d}">${d}</option>`).join('');
+                        if (prev) distSel.value = prev;
+                    }
+                }
+            } catch (e) {
+                console.warn('Master Geo load failed:', e);
+            }
+        }
+
         document.addEventListener("DOMContentLoaded", function() {
+            loadMasterGeoDropdowns();
             const cscIdInputEl = document.getElementById('cscIdInput');
             if (cscIdInputEl) {
                 cscIdInputEl.addEventListener('keypress', function(event) {
